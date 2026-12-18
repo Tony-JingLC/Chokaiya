@@ -631,10 +631,14 @@
     manageShots.replaceChildren();
     manageChangelog.replaceChildren();
     if (!project) {
+      $('manage-shots-count').textContent = '0 张';
+      $('manage-logs-count').textContent = '0 条';
       emptyManage(manageShots, '还没有项目。');
       emptyManage(manageChangelog, '还没有项目。');
       return;
     }
+    $('manage-shots-count').textContent = `${project.screenshots.length} 张`;
+    $('manage-logs-count').textContent = `${project.changelog.length} 条`;
     if (!project.screenshots.length) emptyManage(manageShots, '这个项目暂无截图。');
     for (const shot of project.screenshots) {
       const card = makeElement('div', 'manage-shot');
