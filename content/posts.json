@@ -1,3 +1,11 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "slug": "opening",
+      "title": "开站文章·Opening",
+      "summary": "你好，我是 Chōkai。这里是 Chōkaiya。",
+      "publishedAt": "2026-12-18T14:43:00.372Z",
+      "file": "content/posts/opening.md"
+    }
+  ]
 }

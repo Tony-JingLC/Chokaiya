@@ -1,5 +1,12 @@
 {
-  "blog": [],
+  "blog": [
+    {
+      "id": "blog-opening-b-mxt3lbx0-bcbbda",
+      "publishedAt": "2026-12-18T14:43:00.372Z",
+      "title": "开站文章·Opening",
+      "url": "blog/opening/index.html"
+    }
+  ],
   "photography": [
     {
       "id": "photo-m-mxt1nso9-6f343e",

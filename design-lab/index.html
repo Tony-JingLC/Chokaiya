@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>主页方向稿 · Chōkaiya Design Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face{font-family:'NotoSerifDisplay';src:url('assets/fonts/NotoSerif-Variable.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+    @font-face{font-family:'NotoSerifDisplay';src:url('assets/fonts/NotoSerif-Italic-Variable.woff2') format('woff2');font-weight:400 700;font-style:italic;font-display:swap}
+    @font-face{font-family:'HanSerif';src:url('assets/fonts/ChokaiSerifCN-VF.ttf.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+    :root{--bg:#eef0ee;--paper:#faf8f2;--ink:#171b18;--muted:#68706a;--line:rgba(23,27,24,.17);--serif:'NotoSerifDisplay','HanSerif','Songti SC',serif;--sans:'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--mono:'Cascadia Mono','Consolas',monospace}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%}
+    ::selection{background:#c7f464;color:#171b18}
+    :focus-visible{outline:2.5px solid #214de0;outline-offset:4px}
+    .wrap{width:min(100% - 72px,1320px);margin:0 auto}
+    .topbar{border-bottom:1px solid var(--line);background:rgba(238,240,238,.88);backdrop-filter:blur(14px);position:sticky;top:0;z-index:20}
+    .topbar-inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.025em}
+    .brand i{width:24px;height:24px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font:500 10px/1 var(--mono);font-style:normal;background:#c7f464}
+    .top-meta{font:600 9px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:16px}
+    .top-meta a{border-bottom:1px solid var(--line);padding-bottom:2px}
+    .top-meta a:hover{color:#214de0;border-color:#214de0}
+    .hero{padding:77px 0 60px;position:relative;overflow:hidden}
+    .hero::before{content:"";position:absolute;right:-140px;top:-220px;width:580px;height:580px;border:1px solid rgba(23,27,24,.09);border-radius:50%;pointer-events:none}
+    .hero::after{content:"";position:absolute;right:55px;top:-80px;width:290px;height:290px;border:1px solid rgba(23,27,24,.08);border-radius:50%;pointer-events:none}
+    .eyebrow{display:flex;align-items:center;gap:11px;font:600 10px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 21px}
+    .eyebrow::before{content:"";width:33px;height:1px;background:var(--ink)}
+    .eyebrow b{color:#214de0;font-weight:600}
+    .hero h1{font-family:var(--serif);font-size:clamp(50px,6.9vw,103px);line-height:1.08;letter-spacing:-.055em;font-weight:500;margin:0;position:relative;z-index:1}
+    .hero h1 em{font-style:italic;font-weight:400;color:#4358cd}
+    .hero-bottom{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-top:33px;position:relative;z-index:1}
+    .hero-intro{max-width:570px;font-size:15px;line-height:1.9;color:#575e59;margin:0}
+    .hero-intro strong{color:var(--ink);font-weight:650}
+    .hero-note{font:500 9px/1.75 var(--mono);letter-spacing:.05em;color:var(--muted);text-align:right;max-width:230px;border-top:1px solid var(--line);padding-top:12px}
+    .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px;position:relative;z-index:1}
+    .toc a{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(250,248,242,.58);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;transition:background .2s ease,color .2s ease,border-color .2s ease}
+    .toc a b{font:500 8px/1 var(--mono);color:#7a827c}
+    .toc a:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.toc a:hover b{color:#c7f464}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;padding:10px 0 100px}
+    .study{--accent:#214de0;position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:3px;overflow:hidden;box-shadow:0 2px 0 rgba(23,27,24,.06);transition:transform .3s ease,box-shadow .3s ease}
+    .study:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(25,33,27,.12)}
+    .study:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1.45fr .55fr;align-items:stretch}
+    .study:nth-child(5){grid-column:1/-1;display:grid;grid-template-columns:.55fr 1.45fr;align-items:stretch}
+    .study:nth-child(5) .study-media{order:2;border-right:0;border-left:1px solid var(--line)}
+    .study-media{position:relative;background:#d8d8d2;overflow:hidden;border-bottom:1px solid var(--line);aspect-ratio:16/10.5}
+    .study:nth-child(3) .study-media,.study:nth-child(5) .study-media{aspect-ratio:auto;border-bottom:0;min-height:420px}
+    .study-media img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+    .study:hover .study-media img{transform:scale(1.025)}
+    .study-media::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 72%,rgba(8,11,10,.32));pointer-events:none}
+    .study-tag{position:absolute;z-index:2;left:16px;top:15px;display:inline-flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--ink);border-radius:999px;padding:4px 10px;font:600 9px/1.4 var(--mono);letter-spacing:.06em}
+    .study-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+    .study-body{padding:26px 27px 24px;display:flex;flex-direction:column;flex:1}
+    .study-head{display:flex;justify-content:space-between;align-items:start;gap:16px}
+    .study-no{font-family:var(--serif);font-size:28px;line-height:1;font-weight:400;color:var(--accent);letter-spacing:-.04em}
+    .study-name{font-family:var(--serif);font-size:clamp(29px,3vw,41px);line-height:1.13;letter-spacing:-.04em;font-weight:500;margin:8px 0 4px}
+    .study-en{font:500 9px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .study-desc{font-size:13px;line-height:1.85;color:#555d56;margin:15px 0 21px;max-width:510px}
+    .study-palette{display:flex;gap:5px;margin-top:auto;align-items:center}
+    .study-palette i{display:block;width:17px;height:17px;border-radius:50%;border:1px solid rgba(23,27,24,.25)}
+    .study-palette small{font:500 8px/1 var(--mono);letter-spacing:.08em;color:#7d847d;margin-left:5px}
+    .study-open{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;border-bottom:1.5px solid var(--ink);padding-bottom:3px;white-space:nowrap}
+    .study-open:hover{color:var(--accent);border-color:var(--accent)}
+    .study-traits{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 19px;padding:0;list-style:none}
+    .study-traits li{font-size:10px;font-weight:600;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:#606760}
+    .foot{border-top:1px solid var(--ink);padding:35px 0 25px}
+    .foot-inner{display:flex;justify-content:space-between;align-items:end;gap:28px;flex-wrap:wrap}
+    .foot strong{font-family:var(--serif);font-size:27px;font-weight:500;letter-spacing:-.03em;display:block;margin-bottom:4px}
+    .foot p{font-size:12px;line-height:1.8;color:var(--muted);margin:0;max-width:560px}
+    .foot-meta{font:500 8px/1.7 var(--mono);letter-spacing:.07em;color:var(--muted);text-align:right}
+    .foot-meta a{display:block;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:8px}
+    @media(max-width:900px){
+      .wrap{width:min(100% - 40px,1320px)}.topbar-inner{height:56px}.brand{font-size:20px}.top-meta span{display:none}.hero{padding:55px 0 42px}.hero-bottom{display:block}.hero-note{text-align:left;margin-top:18px;max-width:330px}.grid{grid-template-columns:1fr;gap:18px}
+      .study:nth-child(3),.study:nth-child(5){grid-column:auto;display:flex}.study:nth-child(5) .study-media{order:0;border-left:0;border-bottom:1px solid var(--line)}.study:nth-child(3) .study-media,.study:nth-child(5) .study-media{aspect-ratio:16/10.5;min-height:0}.study-media{aspect-ratio:16/11.5}
+    }
+    @media(max-width:520px){
+      .hero h1{font-size:49px}.hero-intro{font-size:14px}.hero-note{font-size:8px}.study-body{padding:21px 19px}.study-name{font-size:31px}.study-desc{font-size:12px}.foot strong{font-size:24px}.foot-meta{text-align:left}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="../../index.html"><i>✺</i>Chōkaiya / Design Lab</a>
+      <div class="top-meta"><span>Homepage studies · Winter 2026</span><a href="../../index.html">返回正式首页 ↗</a></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow"><b>05 directions</b> / 主页方向稿</p>
+        <h1>同一个 Chōkaiya，<br><em>五种第一印象。</em></h1>
+        <div class="hero-bottom">
+          <p class="hero-intro">从两份参考素材里偷了一点颜色、字体气质和版式脑洞，用你的<strong>真实项目、文章和四张北京照片</strong>做了五个可点、可滚、可放大照片的主页 demo。<br>没有改正式首页——先看，选一个你喜欢的，或者告诉我把哪两个混在一起。</p>
+          <p class="hero-note">ALL DEMOS ARE STATIC &amp; RESPONSIVE<br>1440 × 900 DESKTOP · 390 × 844 MOBILE<br>PHOTO LIGHTBOX · KEYBOARD FOCUS</p>
+        </div>
+        <nav class="toc" aria-label="五个主页方向">
+          <a href="#daybreak"><b>01</b>天光</a><a href="#nocturne"><b>02</b>夜航</a><a href="#playroom"><b>03</b>游乐场</a><a href="#folio"><b>04</b>刊</a><a href="#signal"><b>05</b>信号</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="wrap grid" aria-label="五个主页 demo">
+      <article class="study" id="daybreak" style="--accent:#b47744">
+        <a class="study-media" href="01-daybreak/index.html" aria-label="打开 01 天光 demo"><span class="study-tag">01 / PHOTOGRAPHIC</span><img src="previews/01-daybreak-hero.jpg" alt="天光主页 hero 预览" loading="lazy"></a>
+        <div class="study-body">
+          <div class="study-head"><div><span class="study-no">01</span><h2 class="study-name">天光</h2><span class="study-en">Daybreak</span></div><span class="study-no" style="font-size:12px">✦</span></div>
+          <p class="study-desc">让真实照片占满第一屏。深蓝暮色包住「把日常照成光。」，底部一条天光选择器可以在初光、晴窗、斜阳、金瓦之间切换整屏氛围。往下是编辑式近作与一条会呼吸的摄影长卷。</p>
+          <ul class="study-traits"><li>摄影主导</li><li>电影感</li><li>可切换 4 种天光</li></ul>
+          <div class="study-palette"><i style="background:#11142b"></i><i style="background:#e9aa70"></i><i style="background:#f7f4ec"></i><small>INK · AMBER · PAPER</small><a class="study-open" href="01-daybreak/index.html">打开完整 demo <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="study" id="nocturne" style="--accent:#d9ad70">
+        <a class="study-media" href="02-nocturne/index.html" aria-label="打开 02 夜航 demo"><span class="study-tag">02 / CINEMATIC DARK</span><img src="previews/02-nocturne-hero.jpg" alt="夜航主页 hero 预览" loading="lazy"></a>
+        <div class="study-body">
+          <div class="study-head"><div><span class="study-no">02</span><h2 class="study-name">夜航</h2><span class="study-en">Nocturne</span></div><span class="study-no" style="font-size:12px">✦</span></div>
+          <p class="study-desc">把摄影做成一台夜里的观测仪器：圆形镜片嵌在黄铜轨道和星野里，刻度、坐标与图注都是真的。项目是标本，文章是手稿，照片是四帧胶片——安静、克制、有一点收藏感。</p>
+          <ul class="study-traits"><li>暗色高级感</li><li>观测仪器</li><li>衬线大字</li></ul>
+          <div class="study-palette"><i style="background:#090b11"></i><i style="background:#d9ad70"></i><i style="background:#9fc4ea"></i><i style="background:#173e35"></i><small>MIDNIGHT · BRASS · ICE</small><a class="study-open" href="02-nocturne/index.html">打开完整 demo <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="study" id="playroom" style="--accent:#d45d46">
+        <a class="study-media" href="03-playroom/index.html" aria-label="打开 03 游乐场 demo"><span class="study-tag">03 / PLAYFUL BENTO</span><img src="previews/03-playroom-hero.jpg" alt="游乐场主页 hero 预览" loading="lazy"></a>
+        <div class="study-body">
+          <div class="study-head"><div><span class="study-no">03</span><h2 class="study-name">游乐场</h2><span class="study-en">Playroom</span></div><span class="study-no" style="font-size:12px">✦</span></div>
+          <p class="study-desc">给主页撒一把糖：奶油黄底、湖水蓝和珊瑚橙，圆角贴纸、拍立得相片和手绘箭头。所有内容变成六张可点的 bento 卡片，连“最近七天产出”都像一份小小的战利品。</p>
+          <ul class="study-traits"><li>明亮多巴胺</li><li>贴纸拼贴</li><li>Bento 卡片</li></ul>
+          <div class="study-palette"><i style="background:#fff8e7"></i><i style="background:#f7dc62"></i><i style="background:#a5e1ef"></i><i style="background:#ff735b"></i><small>CREAM · PEAR · SKY · CORAL</small><a class="study-open" href="03-playroom/index.html">打开完整 demo <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="study" id="folio" style="--accent:#d63f28">
+        <a class="study-media" href="04-folio/index.html" aria-label="打开 04 刊 demo"><span class="study-tag">04 / EDITORIAL MAGAZINE</span><img src="previews/04-folio-hero.jpg" alt="刊主页 hero 预览" loading="lazy"></a>
+        <div class="study-body">
+          <div class="study-head"><div><span class="study-no">04</span><h2 class="study-name">刊</h2><span class="study-en">Folio</span></div><span class="study-no" style="font-size:12px">✦</span></div>
+          <p class="study-desc">把首页办成一本只属于你的第 01 期私人刊物：几乎撑破屏幕的超大刊头、红色印章、封面故事与目录。项目特稿是墨绿跨页，手记是双栏编辑稿，四张照片成为真正的影像专题。</p>
+          <ul class="study-traits"><li>独立杂志</li><li>超大字排版</li><li>编辑设计</li></ul>
+          <div class="study-palette"><i style="background:#f4efe4"></i><i style="background:#173e35"></i><i style="background:#e3472f"></i><i style="background:#c59a3d"></i><small>PAPER · FOREST · CINNABAR</small><a class="study-open" href="04-folio/index.html">打开完整 demo <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+
+      <article class="study" id="signal" style="--accent:#214de0">
+        <a class="study-media" href="05-signal/index.html" aria-label="打开 05 信号 demo"><span class="study-tag">05 / ENGINEERED INDEX</span><img src="previews/05-signal-hero.jpg" alt="信号主页 hero 预览" loading="lazy"></a>
+        <div class="study-body">
+          <div class="study-head"><div><span class="study-no">05</span><h2 class="study-name">信号</h2><span class="study-en">Signal</span></div><span class="study-no" style="font-size:12px">✦</span></div>
+          <p class="study-desc">一份能读懂 Chōkai 的配置文件。冷白工程纸、电光钴蓝与一点荧光绿，实时走动的上海时间；项目是蓝色 blueprint，文字是文档预览，摄影是四格信号，数据是仪表读数。</p>
+          <ul class="study-traits"><li>科技 / 工程感</li><li>极客索引系统</li><li>钴蓝 + 荧光绿</li></ul>
+          <div class="study-palette"><i style="background:#f2f5f9"></i><i style="background:#214de0"></i><i style="background:#c7f464"></i><i style="background:#101827"></i><small>WHITE · COBALT · LIME · INK</small><a class="study-open" href="05-signal/index.html">打开完整 demo <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div><strong>喜欢哪一个？或者，想把哪两个拼在一起？</strong><p>这些只是主页视觉方向稿，没有接入正式构建，也没有替换线上首页。选定方向后，我可以再做细节调整并把它接回真实内容与现有功能。</p></div>
+      <div class="foot-meta"><a href="../../index.html">← 看看现在的正式首页</a>CHŌKAIYA DESIGN LAB · 2026.12 · 5 STUDIES</div>
+    </div>
+  </footer>
+</body>
+</html>

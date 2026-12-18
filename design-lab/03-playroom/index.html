@@ -14,8 +14,8 @@
       --shadow:0 24px 55px rgba(76,56,13,.14);--round:'Arial Rounded MT Bold','Segoe UI Variable Display','Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--sans:'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;
     }
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased;background-image:radial-gradient(rgba(32,36,49,.085) 1px,transparent 1.2px);background-size:26px 26px}
+    html{scroll-behavior:smooth;overflow-x:clip}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased;background-image:radial-gradient(rgba(32,36,49,.085) 1px,transparent 1.2px);background-size:26px 26px;overflow-x:clip}
     img{display:block;max-width:100%}
     a{color:inherit;text-decoration:none}
     button{font:inherit}
@@ -37,7 +37,7 @@
     .hero-copy{position:relative;z-index:3}
     .hello-pill{display:inline-flex;align-items:center;gap:9px;border:1.6px solid var(--ink);border-radius:999px;padding:6px 13px 7px 10px;background:var(--pear);font:700 12px/1.4 var(--round);letter-spacing:.05em;transform:rotate(-1.5deg);box-shadow:0 3px 0 var(--ink);margin-bottom:24px}
     .hello-pill span{font-size:17px;line-height:1}
-    .hero h1{font-family:var(--round);font-size:clamp(54px,7vw,102px);line-height:1.11;letter-spacing:-.045em;margin:0;font-weight:900;text-wrap:balance}
+    .hero h1{font-family:var(--round);font-size:clamp(45px,6.25vw,90px);line-height:1.11;letter-spacing:-.045em;margin:0;font-weight:900;text-wrap:balance}
     .hero h1 .marker{display:inline-block;position:relative;z-index:0;white-space:nowrap}
     .hero h1 .marker::before{content:"";position:absolute;z-index:-1;left:-.035em;right:-.035em;bottom:.035em;height:.47em;background:var(--coral);border-radius:.18em .28em .16em .26em;transform:rotate(-1.4deg)}
     .hero h1 .marker--cyan::before{background:var(--sky)}
@@ -212,7 +212,7 @@
       <div class="wrap">
         <div class="hero-copy">
           <span class="hello-pill"><span aria-hidden="true">☀</span> HELLO, HELLO!</span>
-          <h1 id="hero-title">你好呀，<br>我是 Chōkai。<br>这里放着我<span class="marker">做的好玩东西</span>。</h1>
+          <h1 id="hero-title">你好呀，<br>我是 Chōkai。<br>这里放着我<span class="marker">做的好玩东西。</span></h1>
           <p class="hero-lede">一个还在长大的 Android 小工具、一篇慢慢写的文章、四张在北京拍的照片。没什么大道理，只是些<strong>认真做出来的小东西</strong>。</p>
           <div class="hero-actions">
             <a class="btn btn-ink" href="#bento">开始逛逛 <span aria-hidden="true">↓</span></a>
