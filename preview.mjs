@@ -3,6 +3,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { extname, join, resolve, sep } from 'node:path';
 import { build, derivePostSummary } from './build.mjs';
+import { publishSite } from './tools/publish-site.mjs';
 
 const base = process.cwd();
 const port = Number(process.env.PORT || 4173);
@@ -342,6 +343,14 @@ async function handleUploadInfo(request, response) {
   json(response, 200, { ok:true, projects, limits:{ screenshots:MAX_SCREENSHOTS, screenshotBytes:MAX_SCREENSHOT_BYTES, changelogBytes:MAX_CHANGELOG_BYTES } });
 }
 
+async function handlePublishSite(request, response) {
+  if (!verifyLocalJsonRequest(request, response, '发布请求')) return;
+  const body = await readJsonBody(request);
+  const message = body && typeof body.message === 'string' && body.message.trim() ? body.message.trim() : 'Update Chokaiya site content';
+  const result = await enqueue(() => publishSite({ message }));
+  json(response, result.ok ? 200 : 502, result);
+}
+
 async function handleRequest(request, response) {
   try {
     const url = new URL(request.url, `http://localhost:${port}`);
@@ -350,6 +359,7 @@ async function handleRequest(request, response) {
       if (url.pathname === '/api/projects') return await handlePublishProject(request, response);
       if (url.pathname === '/api/blog') return await handlePublishBlog(request, response);
       if (url.pathname === '/api/guestbook') return await handlePublishGuestbook(request, response);
+      if (url.pathname === '/api/publish') return await handlePublishSite(request, response);
       return json(response, 404, { ok:false, error:'Not found' });
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(response, 405, { ok:false, error:'Method not allowed' });

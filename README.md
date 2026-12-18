@@ -63,20 +63,19 @@ node preview.mjs
 - 输入可选昵称和留言正文即可发布，纯文本保存到 `content/guestbook.json` 并显示在关于页留言板；保留换行，但 **不解析 Markdown，也不渲染 HTML**，尖括号等会按文字转义显示。
 - 留言没有七天限制，也没有分页或删除界面；目前可直接编辑 `content/guestbook.json` 管理。未填昵称时显示“访客”。
 
-## 一键上传新的 HTML 网页
+## 快捷更新网站内容
 
-桌面上的 **「上传新网页」** 快捷方式（项目根目录的 `上传新网页.cmd` 是指向同一功能的启动文件）用于发布自己已有的完整 HTML 页面：
+桌面上的 **「更新网站内容」** 快捷方式用于日常更新网站，不需要自己操作 GitHub：
 
-1. 双击「上传新网页」。
-2. 在弹出的文件选择窗口中选择一个 `.html` 或 `.htm` 文件。
-3. 脚本会自动复制文件、提交 Git、推送到 GitHub，并等待 GitHub Pages 上线；成功后会把网址复制到剪贴板并自动用浏览器打开。
+1. 双击桌面上的「更新网站内容」。
+2. 脚本会启动本地预览服务（如果尚未运行）并自动在浏览器打开 `http://127.0.0.1:4173/upload/index.html`。
+3. 在「项目产出 / 博客 / 动态 / 留言板」中填写并提交。提交成功写入本地、自动运行 `build.mjs` 后，页面会调用 `/api/publish`：自动执行 `git add`、`git commit`、`git push`，把更新发布到 GitHub Pages。成功后浏览器会打开刚更新的本地页面，线上通常约半分钟后生效。
+4. 上传页顶部还有「发布到线上」按钮：如果自动推送因网络失败，或想先保存几项修改再统一发布，可点击它重试。页面会显示成功或失败原因，失败时本地内容不会丢失。
 
-- 页面保存在 `pages/<slug>/index.html`，访问地址是 `https://tony-jinglc.github.io/Chokaiya/pages/<slug>/`。
-- `<slug>` 默认由文件名自动生成：英文字母、数字保留，其他字符变成连字符并转小写。文件名为 `index.html` 时使用所在文件夹名；中文等无法生成英文名的文件会使用 `page-年月日-时分秒`。
-- 再次选择同名、同 slug 的文件会更新该页面；选择其他文件名会生成另一个页面。终端窗口会明确显示最终网址。
-- **只会上传你选中的那一个 HTML 文件本身。** 如果 HTML 依赖同目录的 CSS、JS、图片等相对路径资源，目前不会被一起复制；请使用内嵌样式/脚本和在线资源，或把整套素材交给助手接入。CSS/JS 文件不会被当成 HTML 执行上传。
-- 脚本实现：`上传新网页.cmd` 调用 `tools/publish-html.ps1`。脚本会检测本机 Clash 代理（7897 等端口）用于推送，失败时会保留窗口并提示；需要重新上传同名页面即可重试。
-- 工作流的发布范围已加入 `pages/` 目录。上传任意 HTML 不会进入首页、博客、动态等既有栏目，也不会被首页搜索索引；除非以后在页面里添加指向它的链接。
+- 启动器文件为项目根目录的 `更新网站内容.cmd` 和 `tools/update-content.ps1`；本地服务通过 Node 在后台运行，日志在 `tools/preview.log`、`tools/preview-error.log`（已被 `.gitignore` 忽略）。
+- 线上发布逻辑在 `tools/publish-site.mjs`：检测本机 Clash 代理端口（7897 等）用于 `git push`，失败会自动重试 4 次；本地提交成功但推送失败时，再点「发布到线上」即可只补推送。
+- 线上依然只能查看；`upload/` 与后端 API 仍不会出现在 GitHub Pages 上。快捷工具是在本机操作，通过推送更新线上静态站。
+- 之前误做的「上传任意 HTML 页面」功能已撤掉，`pages/` 目录也不再部署；站点内容仍通过上述四个栏目的结构化上传更新。
 
 ## 近期产出折线图的数据来源
 
@@ -124,11 +123,11 @@ node render-markdown.test.mjs
 
 ## 公开发布前的上传页保护（尚未实现）
 
-现在上传接口只绑定 `127.0.0.1`，并校验 Host/Origin；这只是本机预览保护，不是线上认证。GitHub Pages 线上只包含静态页面，**线上不能上传**；本地运行 `preview.mjs` 上传并重建后，提交并推送改动即可重新发布。可选方案与取舍见项目交接文档，需先决定登录方式、内容存放位置（Git 提交还是服务端存储）再实现。
+现在上传接口只绑定 `127.0.0.1`，并校验 Host/Origin；这只是本机预览保护，不是线上认证。GitHub Pages 线上只包含静态页面，**线上不能直接上传**；通过桌面快捷工具在本机上传，工具会自动提交并推送到线上。可选登录保护方案与取舍见项目交接文档，需先决定登录方式、内容存放位置（Git 提交还是服务端存储）再实现。
 
 ## GitHub Pages 自动发布
 
 - 工作流：`.github/workflows/pages.yml`，推送到 `main` 或手动运行 `workflow_dispatch` 时触发。
-- 流程先运行 `build.mjs`、`verify.mjs` 和全部测试，再把 `index.html`、`projects/`、`blog/`、`moments/`、`photography/`、`about/`、`contact/`、`guestbook/`、`assets/`、`pages/` 复制到 `_site`，移除仅供本地上传的 `upload.js/css`，写入 `.nojekyll` 后作为 Pages artifact 部署。
+- 流程先运行 `build.mjs`、`verify.mjs` 和全部测试，再把 `index.html`、`projects/`、`blog/`、`moments/`、`photography/`、`about/`、`contact/`、`guestbook/`、`assets/` 复制到 `_site`，移除仅供本地上传的 `upload.js/css`，写入 `.nojekyll` 后作为 Pages artifact 部署。
 - 不进入 `_site` 的文件包括：`upload/`、`studio/`、`preview.mjs`、`build.mjs`、`tools/`、`content/`、测试、文档和 `.github/`。因此线上 `/upload/index.html`、`/preview.mjs`、`/content/posts.json` 等路径返回 404。
 - 仓库已启用 Pages 的 GitHub Actions 部署源并要求 HTTPS。首次推送后工作流已成功完成。

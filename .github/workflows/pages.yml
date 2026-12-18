@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp -R index.html projects blog moments photography about contact guestbook assets pages _site/
+          cp -R index.html projects blog moments photography about contact guestbook assets _site/
           rm -f _site/assets/upload.js _site/assets/upload.css
           touch _site/.nojekyll
 

@@ -34,6 +34,53 @@
     return result;
   }
 
+  // ---------- Online publishing ----------
+  const publishButton = $('publish-online');
+  const publishStatus = $('publish-status');
+  let manualPublishing = false;
+
+  async function publishAfterSave(statusElement, url, message) {
+    setStatus(statusElement, '内容已保存到本地，正在发布到线上，请稍候…');
+    try {
+      await postJson('../api/publish', { message });
+      setStatus(statusElement, url ? '发布成功！线上网站约半分钟后更新，正在打开页面…' : '发布成功！线上网站约半分钟后更新。');
+      setStatus(publishStatus, '已发布到线上。');
+      if (url) {
+        await new Promise(resolve => setTimeout(resolve, 600));
+        location.href = url;
+      }
+      return true;
+    } catch (error) {
+      setStatus(statusElement, `内容已保存到本地，但线上发布失败：${error.message} 请点击页面顶部“发布到线上”重试。`, true);
+      setStatus(publishStatus, '线上发布失败；内容已保存到本地，请点击“发布到线上”重试。', true);
+      return false;
+    }
+  }
+
+  publishButton.addEventListener('click', async () => {
+    if (manualPublishing) return;
+    manualPublishing = true;
+    publishButton.disabled = true;
+    publishButton.textContent = '发布中…';
+    setStatus(publishStatus, '正在提交并推送到 GitHub，请稍候…');
+    try {
+      const result = await postJson('../api/publish', { message:'Publish site content updates' });
+      if (result.changed === false && result.pushed === false) {
+        setStatus(publishStatus, result.message || '没有新的本地改动需要发布。');
+        publishButton.textContent = '已是最新';
+      } else {
+        setStatus(publishStatus, '线上发布成功！约半分钟后网站会更新。');
+        publishButton.textContent = '已发布';
+      }
+    } catch (error) {
+      setStatus(publishStatus, `发布失败：${error.message}`, true);
+      publishButton.textContent = '重试发布到线上';
+    } finally {
+      manualPublishing = false;
+      publishButton.disabled = false;
+    }
+  });
+
   // Tabs: one simple panel at a time keeps the page short.
   const tabs = [...document.querySelectorAll('[data-tab]')];
   const panels = [...document.querySelectorAll('[data-panel]')];
@@ -263,8 +310,12 @@
         ...(mode === 'existing' ? { projectId: projectSelect.value } : { name: projectName.value.trim() })
       };
       const result = await postJson('../api/projects', payload);
-      setStatus(projectStatus, '发布成功，正在打开项目页…');
-      location.href = result.url;
+      const published = await publishAfterSave(projectStatus, result.url, 'Publish project update');
+      if (!published) {
+        projectBusy = false;
+        projectSubmit.disabled = false;
+        projectSubmit.textContent = '发布项目产出';
+      }
     } catch (error) {
       setStatus(projectStatus, error.message, true);
       projectBusy = false;
@@ -333,8 +384,12 @@
     try {
       const content = await readAsText(blogMarkdownFile);
       const result = await postJson('../api/blog', { title, summary, markdown: { name: blogMarkdownFile.name, content } });
-      setStatus(blogStatus, '发布成功，正在打开文章…');
-      location.href = result.url;
+      const published = await publishAfterSave(blogStatus, result.url, 'Publish blog post');
+      if (!published) {
+        blogBusy = false;
+        blogSubmit.disabled = false;
+        blogSubmit.textContent = '发布博客';
+      }
     } catch (error) {
       setStatus(blogStatus, error.message, true);
       blogBusy = false;
@@ -426,8 +481,12 @@
       for (const file of momentFiles) photos.push({ dataUrl: await readAsDataUrl(file) });
       const payload = kind === 'photography' ? { kind, caption: writing, photos } : { kind, text: writing, photos };
       const result = await postJson('../api/moments', payload);
-      setStatus(momentStatus, '发布成功，正在打开动态…');
-      location.href = result.url;
+      const published = await publishAfterSave(momentStatus, result.url, 'Publish moment');
+      if (!published) {
+        momentBusy = false;
+        momentSubmit.disabled = false;
+        momentSubmit.textContent = '发布动态';
+      }
     } catch (error) {
       setStatus(momentStatus, error.message, true);
       momentBusy = false;
@@ -458,13 +517,14 @@
     setStatus(guestbookStatus, '正在发布并重新生成网站…');
     try {
       await postJson('../api/guestbook', { author: guestbookAuthor.value.trim(), text });
-      setStatus(guestbookStatus, '已发布到留言板。');
+      const published = await publishAfterSave(guestbookStatus, null, 'Publish guestbook message');
       guestbookSuccess.hidden = false;
       guestbookText.value = '';
       guestbookTextCount.textContent = '0 / 5000';
       guestbookBusy = false;
       guestbookSubmit.disabled = false;
       guestbookSubmit.textContent = '发布到留言板';
+      if (!published) return;
     } catch (error) {
       setStatus(guestbookStatus, error.message, true);
       guestbookBusy = false;

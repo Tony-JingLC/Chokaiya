@@ -7,6 +7,15 @@
 .upload-intro p{margin:0 0 10px;color:var(--muted);font-size:16px}
 .upload-intro .upload-local-note{font-size:13px;line-height:1.75;border-left:3px solid var(--green-border);padding:8px 0 8px 14px;margin-top:18px}
 .upload-page code{font-family:Consolas,"SFMono-Regular",monospace;font-size:.9em;background:var(--green-mist);border:1px solid var(--green-border);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+.online-publish{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px;padding:18px 22px;border:1px solid var(--green-border);background:var(--green-mist);border-radius:5px}
+.online-publish-copy{flex:1;min-width:240px}
+.online-publish h2{font-size:18px;margin:0 0 4px;color:var(--green-deep);letter-spacing:-.01em}
+.online-publish p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.online-publish .online-publish-status{min-height:1.6em;margin-top:3px;color:var(--green-deep);font-weight:600;overflow-wrap:anywhere}
+.online-publish .online-publish-status.is-error{color:#a33a2a}
+:root[data-theme=dark] .online-publish .online-publish-status.is-error{color:#ff9b87}
+.online-publish-button{flex:none;min-width:136px}
+.online-publish-button:disabled{opacity:.65;cursor:wait}
 .upload-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 16px}
 .upload-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:10px 22px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .upload-tabs button:hover{border-color:var(--green-border);color:var(--green-deep)}
@@ -56,4 +65,6 @@
   .upload-panel{padding:22px 17px}
   .upload-tabs button{flex:1;padding:10px 12px}
   .choice{padding:12px}
+  .online-publish{padding:16px}
+  .online-publish-button{width:100%}
 }
