@@ -1,0 +1,59 @@
+.upload-page{min-height:100vh}
+.upload-top{border-bottom:1px solid var(--line);background:var(--surface)}
+.upload-top-inner{width:min(100% - 48px,960px);margin:auto;min-height:72px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.upload-main{width:min(100% - 48px,960px);margin:auto;padding:52px 0 84px}
+.upload-intro{max-width:760px}
+.upload-intro h1{font-size:clamp(36px,5vw,56px);line-height:1.15;letter-spacing:-.03em;font-weight:620;margin:10px 0 16px;color:var(--green-deep)}
+.upload-intro p{margin:0 0 10px;color:var(--muted);font-size:16px}
+.upload-intro .upload-local-note{font-size:13px;line-height:1.75;border-left:3px solid var(--green-border);padding:8px 0 8px 14px;margin-top:18px}
+.upload-page code{font-family:Consolas,"SFMono-Regular",monospace;font-size:.9em;background:var(--green-mist);border:1px solid var(--green-border);border-radius:3px;padding:1px 5px;overflow-wrap:anywhere}
+.upload-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 16px}
+.upload-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;padding:10px 22px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.upload-tabs button:hover{border-color:var(--green-border);color:var(--green-deep)}
+.upload-tabs button[aria-selected="true"]{background:var(--green-deep);border-color:var(--green-deep);color:var(--surface)}
+.upload-panel{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:30px 32px;box-shadow:var(--shadow)}
+.upload-panel h2{font-size:24px;letter-spacing:-.02em;margin:0 0 8px}
+.panel-hint{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 24px}
+.upload-fieldset{border:0;padding:0;margin:0 0 24px;display:grid;gap:10px}
+.upload-fieldset legend,.upload-field>label{display:block;font-size:14px;font-weight:650;margin-bottom:9px;padding:0}
+.choice{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:5px;padding:13px 16px;cursor:pointer;background:var(--surface)}
+.choice:hover{border-color:var(--green-border);background:var(--green-mist)}
+.choice:has(input:checked){border-color:var(--blue);background:var(--green-mist);box-shadow:0 0 0 1px var(--blue)}
+.choice input{margin:5px 0 0;accent-color:var(--blue);width:16px;height:16px;flex:none}
+.choice span{display:flex;flex-direction:column;gap:3px}
+.choice strong{font-size:15px}
+.choice small{font-size:13px;color:var(--muted);line-height:1.65}
+.upload-field{margin-bottom:22px}
+.upload-field input[type="text"],.upload-field select,.upload-field textarea{display:block;width:100%;border:1px solid var(--line);border-radius:4px;padding:11px 13px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.7}
+.upload-field textarea{resize:vertical;min-height:112px}
+.upload-field input[type="text"],.upload-field select{height:46px;padding-block:0}
+.upload-field input:focus-visible,.upload-field select:focus-visible,.upload-field textarea:focus-visible,.upload-file:focus-visible{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}
+.upload-field input::placeholder,.upload-field textarea::placeholder{color:var(--muted);opacity:.8}
+.field-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:7px}
+.field-meta{font-size:12px;line-height:1.75;color:var(--muted);margin:7px 0 0}
+.upload-file{display:block;width:100%;border:1px dashed var(--green-border);border-radius:4px;background:var(--green-mist);padding:14px;color:var(--ink);font:inherit;font-size:14px}
+.upload-file::file-selector-button{font:inherit;font-size:13px;font-weight:600;margin-right:14px;padding:8px 14px;border-radius:3px;border:1px solid var(--green-border);background:var(--surface);color:var(--green-deep);cursor:pointer}
+.upload-file:disabled{opacity:.55;cursor:not-allowed}
+.upload-previews{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}
+.upload-previews:empty{display:none}
+.upload-thumb{position:relative;width:104px;height:104px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--green-mist)}
+.upload-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.upload-thumb button{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.65);background:rgba(18,26,19,.78);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.upload-thumb button:hover{background:rgba(120,30,30,.9)}
+.upload-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
+.upload-submit{min-width:126px}
+.upload-submit:disabled{opacity:.6;cursor:wait}
+.upload-status{margin:0;font-size:14px;min-height:1.7em;color:var(--green-deep);overflow-wrap:anywhere}
+.upload-status.is-error{color:#a33a2a}
+:root[data-theme=dark] .upload-status.is-error{color:#ff9b87}
+.guestbook-success{font-size:14px;color:var(--green-deep);margin:16px 0 0}
+.guestbook-success .text-link{margin-left:8px}
+.upload-footnote{font-size:13px;color:var(--muted);line-height:1.8;margin:22px 0 0;max-width:780px}
+@media(max-width:620px){
+  .upload-top-inner,.upload-main{width:min(100% - 32px,960px)}
+  .upload-top-inner{min-height:64px}
+  .upload-main{padding:36px 0 60px}
+  .upload-panel{padding:22px 17px}
+  .upload-tabs button{flex:1;padding:10px 12px}
+  .choice{padding:12px}
+}

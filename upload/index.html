@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Chōkaiya 本地上传页，用于发布项目产出、动态和留言。">
+  <title>上传 - Chōkaiya</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../assets/upload.css">
+  <script>try{let t=localStorage.getItem('chokai-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{}</script>
+</head>
+<body class="upload-page">
+  <header class="upload-top"><div class="upload-top-inner"><a class="brand" href="../index.html" aria-label="Chōkaiya 首页">Ch<span class="long-o">ō</span>kaiya</a><a class="text-link" href="../moments/index.html">← 返回动态</a></div></header>
+  <main class="upload-main">
+    <div class="upload-intro">
+      <span class="eyebrow">LOCAL / UPLOAD</span>
+      <h1>上传</h1>
+      <p>在这里发布项目产出、博客文章、个人动态、摄影动态和留言。提交后会写入本地内容并自动重新生成网站。</p>
+      <p class="upload-local-note">仅在本机运行 <code>node preview.mjs</code> 后可用，请从 <code>http://127.0.0.1:4173/upload/index.html</code> 打开。公开部署前需要给上传入口加访问保护。</p>
+    </div>
+    <div class="upload-tabs" role="tablist" aria-label="上传类型">
+      <button type="button" role="tab" id="tab-project" aria-controls="panel-project" aria-selected="true" data-tab="project">项目产出</button>
+      <button type="button" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" data-tab="blog">博客</button>
+      <button type="button" role="tab" id="tab-moment" aria-controls="panel-moment" aria-selected="false" data-tab="moment">动态</button>
+      <button type="button" role="tab" id="tab-guestbook" aria-controls="panel-guestbook" aria-selected="false" data-tab="guestbook">留言板</button>
+    </div>
+
+    <section class="upload-panel" id="panel-project" role="tabpanel" aria-labelledby="tab-project" data-panel="project">
+      <h2>上传项目产出</h2>
+      <p class="panel-hint">可以更新当前项目，也可以创建新项目。项目预览文字按纯文本显示；截图仅支持 JPG、PNG；更新日志上传 Markdown（.md）文件，页面会用 Markdown 引擎显示。</p>
+      <form id="project-form" novalidate>
+        <fieldset class="upload-fieldset">
+          <legend>选择项目</legend>
+          <label class="choice"><input type="radio" name="project-mode" value="existing" id="project-mode-existing" checked><span><strong>更新当前项目</strong><small>给已有项目追加截图或更新日志，也可以修改项目预览文字。</small></span></label>
+          <label class="choice"><input type="radio" name="project-mode" value="new" id="project-mode-new"><span><strong>创建新项目</strong><small>新项目默认显示为“开发中”，之后可以继续在这里更新。</small></span></label>
+        </fieldset>
+        <div class="upload-field" id="project-existing-fields">
+          <label for="project-select">当前项目</label>
+          <select id="project-select" name="projectId"></select>
+          <p class="field-meta" id="project-existing-meta">正在读取项目列表…</p>
+        </div>
+        <div class="upload-field" id="project-new-fields" hidden>
+          <label for="project-name">新项目名称</label>
+          <input id="project-name" name="name" type="text" maxlength="100" autocomplete="off" placeholder="例如：我的新工具">
+          <div class="field-foot"><span>项目地址会自动生成。</span><span id="project-name-count">0 / 100</span></div>
+        </div>
+        <div class="upload-field">
+          <label for="project-preview">项目预览文字</label>
+          <textarea id="project-preview" name="preview" rows="4" maxlength="2000" placeholder="用几句话介绍这个项目，会显示在项目卡片和项目页开头。"></textarea>
+          <div class="field-foot"><span id="project-preview-hint">纯文本，不需要 Markdown。更新当前项目时，这里默认带出原有预览；修改后会同步更新。</span><span id="project-preview-count">0 / 2000</span></div>
+        </div>
+        <div class="upload-field">
+          <label for="project-screenshots">项目截图（JPG、PNG）</label>
+          <input class="upload-file" id="project-screenshots" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+          <p class="field-meta" id="project-screenshot-count">每个项目最多 20 张，单张不超过 10MB。</p>
+          <div class="upload-previews" id="project-screenshot-previews" aria-live="polite"></div>
+        </div>
+        <div class="upload-field">
+          <label for="project-changelog">更新日志（Markdown .md 文件）</label>
+          <input class="upload-file" id="project-changelog" type="file" accept=".md,text/markdown,text/plain">
+          <p class="field-meta" id="project-changelog-name">未选择文件。上传后会追加到项目页的“更新日志”，由 Markdown 引擎渲染显示。</p>
+        </div>
+        <div class="upload-field">
+          <label for="project-version">版本号（可选）</label>
+          <input id="project-version" name="version" type="text" maxlength="50" autocomplete="off" placeholder="例如：1.2.0">
+          <p class="field-meta">只有发布新版本时才填写。填写后动态会提示“项目名发布了新的版本”；不填则提示“项目名有新的更新”。</p>
+        </div>
+        <div class="upload-actions">
+          <button class="button upload-submit" id="project-submit" type="submit">发布项目产出</button>
+          <p class="upload-status" id="project-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="upload-panel" id="panel-blog" role="tabpanel" aria-labelledby="tab-blog" data-panel="blog" hidden>
+      <h2>上传博客文章</h2>
+      <p class="panel-hint">上传 Markdown（.md）文章。发布会自动出现在博客列表、归档和首页“最新随笔”，同时同步一条博客产出提示并计入近期产出折线图。</p>
+      <form id="blog-form" novalidate>
+        <div class="upload-field">
+          <label for="blog-title">文章标题</label>
+          <input id="blog-title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="例如：春天读书笔记">
+          <div class="field-foot"><span>会显示在文章页、博客列表、归档、首页最新随笔、动态链接和搜索结果中。</span><span id="blog-title-count">0 / 120</span></div>
+        </div>
+        <div class="upload-field">
+          <label for="blog-summary">文章摘要（可选）</label>
+          <textarea id="blog-summary" name="summary" rows="3" maxlength="300" placeholder="用一两句话概括这篇文章；留空会自动截取正文开头。"></textarea>
+          <div class="field-foot"><span>纯文本摘要，不解析 Markdown；留空时自动取正文开头的文字。</span><span id="blog-summary-count">0 / 300</span></div>
+        </div>
+        <div class="upload-field">
+          <label for="blog-markdown">文章正文（Markdown .md 文件）</label>
+          <input class="upload-file" id="blog-markdown" type="file" accept=".md,text/markdown,text/plain">
+          <p class="field-meta" id="blog-markdown-name">未选择文件。支持 Markdown 的标题、粗体、列表、引用、表格、行内代码和代码块等，单文件不超过 512KB。</p>
+        </div>
+        <div class="upload-actions">
+          <button class="button upload-submit" id="blog-submit" type="submit">发布博客</button>
+          <p class="upload-status" id="blog-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="upload-panel" id="panel-moment" role="tabpanel" aria-labelledby="tab-moment" data-panel="moment" hidden>
+      <h2>上传动态</h2>
+      <p class="panel-hint">动态内容只显示在“动态”栏目，不会计入首页的近期产出折线图。文字动态可以附带图片；选择“摄影”时至少上传一张照片，会显示“上传了新摄影”和“查看”。</p>
+      <form id="moment-form" novalidate>
+        <fieldset class="upload-fieldset">
+          <legend>动态类型</legend>
+          <label class="choice"><input type="radio" name="moment-kind" value="status" id="moment-kind-status" checked><span><strong>个人动态</strong><small>文字近况，也可以附带图片。</small></span></label>
+          <label class="choice"><input type="radio" name="moment-kind" value="photography" id="moment-kind-photography"><span><strong>摄影</strong><small>照片直接显示在动态卡片中，并可点击“查看”打开大图。</small></span></label>
+        </fieldset>
+        <div class="upload-field">
+          <label for="moment-text" id="moment-text-label">动态内容</label>
+          <textarea id="moment-text" name="text" rows="5" maxlength="5000" placeholder="分享此刻的想法…"></textarea>
+          <div class="field-foot"><span id="moment-text-hint">最多 5000 字；也可以只发图片。</span><span id="moment-text-count">0 / 5000</span></div>
+        </div>
+        <div class="upload-field">
+          <label for="moment-photos" id="moment-photos-label">照片（可选，最多 9 张，单张不超过 10MB）</label>
+          <input class="upload-file" id="moment-photos" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+          <p class="field-meta">支持 JPG、PNG、GIF、WebP；摄影照片只保存在动态中，不会出现在摄影栏目。</p>
+          <div class="upload-previews" id="moment-previews" aria-live="polite"></div>
+        </div>
+        <div class="upload-actions">
+          <button class="button upload-submit" id="moment-submit" type="submit">发布动态</button>
+          <p class="upload-status" id="moment-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="upload-panel" id="panel-guestbook" role="tabpanel" aria-labelledby="tab-guestbook" data-panel="guestbook" hidden>
+      <h2>发布留言板内容</h2>
+      <p class="panel-hint">这里输入的文字会原样显示在“关于”页面的留言板中，只按纯文本处理，不需要也不支持 Markdown。</p>
+      <form id="guestbook-form" novalidate>
+        <div class="upload-field">
+          <label for="guestbook-author">留言昵称（可选）</label>
+          <input id="guestbook-author" name="author" type="text" maxlength="40" autocomplete="off" placeholder="不填写时显示为“访客”">
+        </div>
+        <div class="upload-field">
+          <label for="guestbook-text">留言内容</label>
+          <textarea id="guestbook-text" name="text" rows="5" maxlength="5000" placeholder="输入要公开在留言板上的文字…"></textarea>
+          <div class="field-foot"><span>纯文本，保留换行，不解析 Markdown。</span><span id="guestbook-text-count">0 / 5000</span></div>
+        </div>
+        <div class="upload-actions">
+          <button class="button upload-submit" id="guestbook-submit" type="submit">发布到留言板</button>
+          <p class="upload-status" id="guestbook-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="guestbook-success" id="guestbook-success" hidden>已发布到留言板。<a class="text-link" href="../about/index.html#guestbook">查看留言板 ↗</a></p>
+      </form>
+    </section>
+
+    <p class="upload-footnote">这里的上传接口只绑定在本机 <code>127.0.0.1</code>，用于本地预览与验收，不是公开后台。项目截图和动态照片原样保存，目前不做压缩或水印；图片与 Markdown 以外格式的文件会被拒绝。</p>
+  </main>
+  <script src="../assets/upload.js"></script>
+</body>
+</html>

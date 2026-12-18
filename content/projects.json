@@ -1,0 +1,20 @@
+{
+  "projects": [
+    {
+      "id": "toolsbox",
+      "name": "ToolsBox",
+      "preview": "轻量级安卓本地小工具集合，欢迎提出优秀灵感。",
+      "previewKey": "toolsSummary",
+      "overview": "ToolsBox 是一组面向 Android 的本地小工具，目前仍在开发中。正式功能、截图和安装包将在确认后发布。",
+      "overviewKey": "toolsOverview",
+      "statusKey": "inDevelopment",
+      "platform": "Android",
+      "categoryKey": "mobileApp",
+      "tag": "Android",
+      "screenshots": [],
+      "changelog": [],
+      "createdAt": null,
+      "updatedAt": null
+    }
+  ]
+}

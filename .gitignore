@@ -1,0 +1,9 @@
+# Local GitHub Pages staging output
+_site/
+
+# Local tooling / editor files
+node_modules/
+.qa/
+*.log
+Thumbs.db
+.DS_Store

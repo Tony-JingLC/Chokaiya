@@ -1,0 +1,38 @@
+@font-face {
+  font-family: 'Noto Serif';
+  src: url('fonts/NotoSerif-Variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif';
+  src: url('fonts/NotoSerif-Italic-Variable.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face{font-family:'Source Han Serif CN';src:url('fonts/SourceHanSerifCN-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
+@font-face{font-family:'Source Han Serif JP';src:url('fonts/SourceHanSerifJP-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
+@font-face{font-family:'Source Han Serif KR';src:url('fonts/SourceHanSerifKR-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
+:root,:lang(zh),:lang(en){--font-cjk:'Source Han Serif CN'}
+:lang(ja){--font-cjk:'Source Han Serif JP'}
+:lang(ko){--font-cjk:'Source Han Serif KR'}
+:root,body,[lang]{font-family:'Noto Serif',var(--font-cjk),'Source Han Serif CN',serif}
+button,input,select,textarea{font-family:inherit}
+.article-body code{font-family:inherit}
+.brand{letter-spacing:-.025em}
+.brand .long-o::before{display:none}
+.hero h1{letter-spacing:-.025em}
+.site-footer [lang=ja],.drawer-foot [lang=ja]{font-weight:600}
+
+body[data-page=home] :is(.icon-btn,.text-link,.button,.side-links a,.menu-panel button,.drawer-nav a,.back-to-top){transition:transform 180ms ease,background-color 180ms ease,color 180ms ease}
+body[data-page=home] .text-link{display:inline-flex;transform-origin:center}
+@media(hover:hover) and (pointer:fine){
+  body[data-page=home] :is(.icon-btn,.text-link,.button,.back-to-top):hover{transform:scale(1.06)}
+  body[data-page=home] :is(.side-links a,.menu-panel button,.drawer-nav a):hover{transform:scale(1.025)}
+  body[data-page=home] :is(.project-card,.post-card):hover{transform:translateY(-2px) scale(1.01)}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-page=home] :is(.icon-btn,.text-link,.button,.side-links a,.menu-panel button,.drawer-nav a,.back-to-top,.project-card,.post-card){transition:none!important;transform:none!important}
+}
