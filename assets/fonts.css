@@ -1,30 +1,90 @@
+/*
+ * Self-hosted webfonts and cross-device typography normalization.
+ * Latin uses Noto Serif; CJK uses renamed, subset TrueType-variable builds
+ * derived from Adobe's Source Han Serif (TrueType outlines are more
+ * consistent than CFF2 across iOS/Safari and desktop rasterizers).
+ */
+
+/* Keep Safari on iOS from auto-inflating text or synthesizing extra-bold faces. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-synthesis: none;
+  font-synthesis-weight: none;
+  font-synthesis-style: none;
+}
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 @font-face {
   font-family: 'Noto Serif';
-  src: url('fonts/NotoSerif-Variable.ttf') format('truetype');
+  src: url('fonts/NotoSerif-Variable.woff2') format('woff2');
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Noto Serif';
-  src: url('fonts/NotoSerif-Italic-Variable.ttf') format('truetype');
+  src: url('fonts/NotoSerif-Italic-Variable.woff2') format('woff2');
   font-style: italic;
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-display: swap;
 }
-@font-face{font-family:'Source Han Serif CN';src:url('fonts/SourceHanSerifCN-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
-@font-face{font-family:'Source Han Serif JP';src:url('fonts/SourceHanSerifJP-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
-@font-face{font-family:'Source Han Serif KR';src:url('fonts/SourceHanSerifKR-VF.otf.woff2') format('woff2');font-style:normal;font-weight:250 900;font-display:swap}
-:root,:lang(zh),:lang(en){--font-cjk:'Source Han Serif CN'}
-:lang(ja){--font-cjk:'Source Han Serif JP'}
-:lang(ko){--font-cjk:'Source Han Serif KR'}
-:root,body,[lang]{font-family:'Noto Serif',var(--font-cjk),'Source Han Serif CN',serif}
-button,input,select,textarea{font-family:inherit}
-.article-body code{font-family:inherit}
-.brand{letter-spacing:-.025em}
-.brand .long-o::before{display:none}
-.hero h1{letter-spacing:-.025em}
-.site-footer [lang=ja],.drawer-foot [lang=ja]{font-weight:600}
+@font-face {
+  font-family: 'Chokai Serif CN';
+  src: url('fonts/ChokaiSerifCN-VF.ttf.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chokai Serif JP';
+  src: url('fonts/ChokaiSerifJP-VF.ttf.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chokai Serif KR';
+  src: url('fonts/ChokaiSerifKR-VF.ttf.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root, :lang(zh), :lang(en) {
+  --font-cjk: 'Chokai Serif CN';
+  --font-cjk-fallback: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC';
+}
+:lang(ja) {
+  --font-cjk: 'Chokai Serif JP';
+  --font-cjk-fallback: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP';
+}
+:lang(ko) {
+  --font-cjk: 'Chokai Serif KR';
+  --font-cjk-fallback: 'AppleMyungjo', 'Nanum Myeongjo', 'Noto Serif CJK KR';
+}
+:root, body, [lang] {
+  font-family: 'Noto Serif', var(--font-cjk), var(--font-cjk-fallback), serif;
+  font-kerning: normal;
+}
+button, input, select, textarea { font-family: inherit; }
+.article-body code { font-family: inherit; }
+.brand { letter-spacing: -.025em; }
+.brand .long-o::before { display: none; }
+.hero h1 { letter-spacing: -.025em; }
+.site-footer [lang=ja], .drawer-foot [lang=ja] { font-weight: 600; }
+/* The short footer sign-off should not make every Chinese/English page download the Japanese font. */
+:lang(zh) .site-footer [lang=ja], :lang(zh) .drawer-foot [lang=ja],
+:lang(en) .site-footer [lang=ja], :lang(en) .drawer-foot [lang=ja] {
+  font-family: 'Noto Serif', 'Chokai Serif CN', 'Songti SC', 'STSong', 'Hiragino Mincho ProN', serif;
+}
+:lang(ko) .site-footer [lang=ja], :lang(ko) .drawer-foot [lang=ja] {
+  font-family: 'Noto Serif', 'Chokai Serif KR', 'AppleMyungjo', 'Nanum Myeongjo', 'Hiragino Mincho ProN', serif;
+}
 
 body[data-page=home] :is(.icon-btn,.text-link,.button,.side-links a,.menu-panel button,.drawer-nav a,.back-to-top){transition:transform 180ms ease,background-color 180ms ease,color 180ms ease}
 body[data-page=home] .text-link{display:inline-flex;transform-origin:center}

@@ -84,6 +84,36 @@ if (photographyMoments.length) {
   errors.push('photography/index.html: empty state missing when no photography has been uploaded');
 }
 
+const requiredFonts = [
+  'assets/fonts/ChokaiSerifCN-VF.ttf.woff2',
+  'assets/fonts/ChokaiSerifJP-VF.ttf.woff2',
+  'assets/fonts/ChokaiSerifKR-VF.ttf.woff2',
+  'assets/fonts/NotoSerif-Variable.woff2',
+  'assets/fonts/NotoSerif-Italic-Variable.woff2'
+];
+for (const font of requiredFonts) {
+  try { await stat(font); } catch { errors.push(`missing optimized font ${font}`); }
+}
+for (const retiredFont of ['NotoSerif-Variable.ttf', 'NotoSerif-Italic-Variable.ttf', 'SourceHanSerifCN-VF.otf.woff2', 'SourceHanSerifJP-VF.otf.woff2', 'SourceHanSerifKR-VF.otf.woff2']) {
+  try { await stat(`assets/fonts/${retiredFont}`); errors.push(`retired font should be removed: ${retiredFont}`); } catch {}
+}
+const fontsCss = await readFile('assets/fonts.css', 'utf8');
+for (const requiredFont of requiredFonts) {
+  if (!fontsCss.includes(`fonts/${requiredFont.split('/').pop()}`)) errors.push(`assets/fonts.css: missing @font-face for ${requiredFont}`);
+}
+for (const rule of ['-webkit-text-size-adjust: 100%', 'font-synthesis: none', 'font-weight: 400 700']) {
+  if (!fontsCss.includes(rule)) errors.push(`assets/fonts.css: missing typography normalization ${rule}`);
+}
+for (const [label, html] of [['index.html', await readFile('index.html', 'utf8')], ['upload/index.html', uploadHtml]]) {
+  for (const font of ['NotoSerif-Variable.woff2', 'ChokaiSerifCN-VF.ttf.woff2']) {
+    if (!html.includes(`rel="preload"`) || !html.includes(font)) errors.push(`${label}: missing font preload for ${font}`);
+  }
+}
+const publicCss = (await readFile('assets/site.css', 'utf8')) + (await readFile('assets/upload.css', 'utf8'));
+for (const match of publicCss.matchAll(/font-weight:\s*(\d+)/g)) {
+  if (!['400', '600', '700'].includes(match[1])) errors.push(`public CSS uses a non-standard font weight: ${match[0]}`);
+}
+
 for (const asset of ['assets/search-data.js', 'assets/activity-data.js', 'assets/timeline-core.js', 'assets/upload.js', 'assets/upload.css']) {
   try { await stat(asset); } catch { errors.push(`missing generated asset ${asset}`); }
 }
