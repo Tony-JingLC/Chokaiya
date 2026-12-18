@@ -95,11 +95,16 @@ export function normalizeOutputs(document) {
     if (typeof raw.title !== 'string' || !raw.title.trim()) throw new Error(`博客产出 ${id} 需要 title`);
     return { id, type: 'blog', publishedAt: new Date(raw.publishedAt).toISOString(), title: raw.title.trim(), url: requireLocalUrl(raw.url, id) };
   });
-  add(document.photography, 'photography-output', 'photography-output', (raw, id) => ({
-    id, type: 'photography-output', publishedAt: new Date(raw.publishedAt).toISOString(),
-    title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : '摄影产出',
-    url: requireLocalUrl(raw.url, id)
-  }));
+  add(document.photography, 'photography-output', 'photography-output', (raw, id) => {
+    const momentId = typeof raw.momentId === 'string' ? raw.momentId.trim() : '';
+    if (momentId && !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(momentId)) throw new Error(`摄影产出 ${id} 的 momentId 无效`);
+    return {
+      id, type: 'photography-output', publishedAt: new Date(raw.publishedAt).toISOString(),
+      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : '摄影产出',
+      url: requireLocalUrl(raw.url, id),
+      ...(momentId ? { momentId } : {})
+    };
+  });
   add(document.projectUpdates, 'project-update', 'project-update', (raw, id) => {
     if (typeof raw.project !== 'string' || !raw.project.trim()) throw new Error(`项目产出 ${id} 需要 project`);
     return { id, type: 'project-update', publishedAt: new Date(raw.publishedAt).toISOString(), project: raw.project.trim(), url: requireLocalUrl(raw.url, id) };
@@ -273,8 +278,10 @@ export function normalizeGuestbook(document) {
 
 export function buildFeed({ moments, outputs, now }) {
   const feed = [];
+  const visibleMomentIds = new Set();
   for (const moment of moments) {
     if (!timeline.isVisibleAt(moment.publishedAt, now)) continue;
+    visibleMomentIds.add(moment.id);
     feed.push({
       ...moment,
       type: moment.kind === 'photography' ? 'photography' : 'status',
@@ -283,6 +290,10 @@ export function buildFeed({ moments, outputs, now }) {
   }
   for (const output of outputs) {
     if (!timeline.isVisibleAt(output.publishedAt, now)) continue;
+    // A photography upload already has a rich photo card in Moments. Its
+    // automatically registered output still counts toward the chart, but
+    // must not add a second duplicate "上传了新摄影" notice beside it.
+    if (output.type === 'photography-output' && output.momentId && visibleMomentIds.has(output.momentId)) continue;
     feed.push({ ...output, timestamp: timeline.toMs(output.publishedAt) });
   }
   feed.sort((a, b) => b.timestamp - a.timestamp || b.id.localeCompare(a.id));

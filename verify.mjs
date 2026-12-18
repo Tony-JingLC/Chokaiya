@@ -66,11 +66,16 @@ const photographyHtml = await readFile('photography/index.html', 'utf8');
 const momentsDocument = JSON.parse((await readFile('content/moments.json', 'utf8')).replace(/^\uFEFF/, ''));
 const photographyMoments = (momentsDocument.moments || []).filter(moment => moment?.kind === 'photography');
 if (photographyMoments.length) {
+  const outputsDocument = JSON.parse((await readFile('content/outputs.json', 'utf8')).replace(/^\uFEFF/, ''));
+  const photographyOutputs = Array.isArray(outputsDocument.photography) ? outputsDocument.photography : [];
   for (const moment of photographyMoments) {
     if (!photographyHtml.includes(`id="photo-${moment.id}"`)) errors.push(`photography/index.html: missing photography work #photo-${moment.id}`);
     for (const photo of moment.photos || []) {
       if (!photographyHtml.includes(photo.src)) errors.push(`photography/index.html: missing uploaded photo ${photo.src}`);
     }
+    const linkedOutput = photographyOutputs.find(output => output.momentId === moment.id);
+    if (!linkedOutput) errors.push(`content/outputs.json: photography upload ${moment.id} is missing its registered photography output`);
+    else if (linkedOutput.url !== `photography/index.html#photo-${moment.id}`) errors.push(`content/outputs.json: photography output ${linkedOutput.id} must link to the photography work page`);
   }
   if (!photographyHtml.includes('id="photo-viewer"')) errors.push('photography/index.html: missing photo lightbox');
   const homeHtml = await readFile('index.html', 'utf8');

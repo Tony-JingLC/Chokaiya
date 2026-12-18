@@ -1,6 +1,14 @@
 {
   "blog": [],
-  "photography": [],
+  "photography": [
+    {
+      "id": "photo-m-mxt1nso9-6f343e",
+      "publishedAt": "2026-12-18T13:48:56.190Z",
+      "title": "北京 • 地坛&角楼",
+      "url": "photography/index.html#photo-m-mxt1nso9-6f343e",
+      "momentId": "m-mxt1nso9-6f343e"
+    }
+  ],
   "projectUpdates": [
     {
       "id": "project-toolsbox-u-mxt0tvyy-54771c",

@@ -26,7 +26,10 @@ const rawMoments = {
 };
 const rawOutputs = {
   blog: [{ id: 'blog-1', publishedAt: '2026-12-17T09:00:00+08:00', title: '文化冲突解决方案', url: 'blog/cultural-conflict-solutions/index.html' }],
-  photography: [{ id: 'photo-output-1', publishedAt: '2026-12-15T11:00:00+08:00', title: '记录了一次日落', url: 'photography/index.html' }],
+  photography: [
+    { id: 'photo-output-1', publishedAt: '2026-12-15T11:00:00+08:00', title: '记录了一次日落', url: 'photography/index.html' },
+    { id: 'photo-auto-1', publishedAt: '2026-12-18T10:00:00+08:00', title: '冬日的窗边', url: 'photography/index.html#photo-photo-1', momentId: 'photo-1' }
+  ],
   projectUpdates: [{ id: 'update-1', publishedAt: '2026-12-16T12:00:00+08:00', project: 'ToolsBox', url: 'projects/toolsbox/index.html#changelog' }],
   projectReleases: [{ id: 'release-1', publishedAt: '2026-12-18T15:00:00+08:00', project: 'ToolsBox', version: '1.2.0', url: 'projects/toolsbox/index.html#changelog' }]
 };
@@ -36,6 +39,8 @@ const feed = buildFeed({ moments, outputs, now });
 
 assert.deepEqual(feed.map(item => item.type), ['project-release', 'photography', 'status', 'blog', 'project-update', 'photography-output']);
 assert.equal(feed.some(item => item.id === 'old-photo'), false, 'expired moments do not enter the feed');
+assert.equal(outputs.find(output => output.id === 'photo-auto-1').momentId, 'photo-1', 'auto-registered photography outputs keep their source Moment link');
+assert.equal(feed.some(item => item.id === 'photo-auto-1'), false, 'linked photography output does not duplicate the photo card in Moments');
 
 const htmlFor = type => renderMoment(feed.find(item => item.type === type), '../');
 const linkText = html => html.match(/<a class="moment-link[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1].replace(/<[^>]+>/g, '').trim();
@@ -54,15 +59,16 @@ assert.match(photoHtml, /data-lightbox/);
 assert.match(htmlFor('project-release'), /class="version-tag"[^>]*>v1\.2\.0<\/span>/);
 assert.match(htmlFor('status'), /今天整理了书桌。<br>准备继续写代码。/);
 
-// The chart only uses registered output records. Text and photography Moments never count.
+// The chart only uses registered output records. The photo upload itself registers an output
+// (with momentId) so it counts once; it still does not turn the Moment record into chart data.
 const chartOutputs = outputs.filter(output => timeline.isVisibleAt(output.publishedAt, now)).map(output => ({ type: output.type, publishedAt: output.publishedAt }));
 const chart = timeline.buildChartData(chartOutputs, now);
 assert.deepEqual(chart.days.map(day => day.key), ['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']);
 assert.deepEqual(chart.series.blog, [0, 0, 0, 0, 0, 1, 0]);
 assert.deepEqual(chart.series.projects, [0, 0, 0, 0, 1, 0, 1]);
-assert.deepEqual(chart.series.photography, [0, 0, 0, 1, 0, 0, 0], 'the photography point comes from the registered output, not the photo Moment on Dec 18');
-assert.deepEqual(chart.totals, { blog: 1, projects: 2, photography: 1 });
-assert.equal(chart.totalOutputs, 4);
+assert.deepEqual(chart.series.photography, [0, 0, 0, 1, 0, 0, 1], 'photography points come from the manual output and the auto-registered output for the Dec 18 upload');
+assert.deepEqual(chart.totals, { blog: 1, projects: 2, photography: 2 });
+assert.equal(chart.totalOutputs, 5);
 assert.equal(chart.maxValue, 1);
 assert.deepEqual(chart.scale.ticks, [0, 1]);
 
@@ -99,6 +105,8 @@ try {
   assert.match(momentsHtml, /ToolsBox有新的更新/);
   assert.match(momentsHtml, /ToolsBox发布了新的版本/);
   assert.doesNotMatch(momentsHtml, /old-photo|assets\/moments\/old\.png/, 'expired content is absent from the built Moments page');
+  assert.equal((momentsHtml.match(/上传了新摄影/g) || []).length, 2, 'auto-registered photography output is deduplicated: one rich photo card plus the separate manual output notice');
+  assert.doesNotMatch(momentsHtml, /id="moment-photo-auto-1"/, 'linked output does not render a duplicate Moments card');
   assert.match(photographyHtml, /id="photo-photo-1"/, 'current photography Moment appears as an anchored work in the photography archive');
   assert.match(photographyHtml, /冬日的窗边/);
   assert.match(photographyHtml, /assets\/moments\/photo-1-01\.png/);

@@ -113,12 +113,12 @@
 
     <section class="upload-panel" id="panel-moment" role="tabpanel" aria-labelledby="tab-moment" data-panel="moment" hidden>
       <h2>上传动态</h2>
-      <p class="panel-hint">动态内容会显示在“动态”栏目，不计入首页近期产出折线图。文字动态可以附带图片；选择“摄影”时至少上传一张照片，照片会同时出现在“动态”“摄影”栏目和首页摄影区块。</p>
+      <p class="panel-hint">文字动态显示在“动态”栏目，不计入折线图。选择“摄影”时至少上传一张照片：会同时进入“动态”“摄影”栏目和首页摄影区块，并自动登记为摄影产出、计入首页近期产出折线图。</p>
       <form id="moment-form" novalidate>
         <fieldset class="upload-fieldset">
           <legend>动态类型</legend>
           <label class="choice"><input type="radio" name="moment-kind" value="status" id="moment-kind-status" checked><span><strong>个人动态</strong><small>文字近况，也可以附带图片。</small></span></label>
-          <label class="choice"><input type="radio" name="moment-kind" value="photography" id="moment-kind-photography"><span><strong>摄影</strong><small>照片会同时收进「摄影」栏目和首页摄影区块，并保留在摄影页，可点击打开大图。</small></span></label>
+          <label class="choice"><input type="radio" name="moment-kind" value="photography" id="moment-kind-photography"><span><strong>摄影</strong><small>照片会同时进入「摄影」栏目和首页摄影区块，并自动登记为摄影产出、计入近期产出折线图。</small></span></label>
         </fieldset>
         <div class="upload-field">
           <label for="moment-text" id="moment-text-label">动态内容</label>
@@ -128,7 +128,7 @@
         <div class="upload-field">
           <label for="moment-photos" id="moment-photos-label">照片（可选，最多 9 张，单张不超过 10MB）</label>
           <input class="upload-file" id="moment-photos" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
-          <p class="field-meta">支持 JPG、PNG、GIF、WebP；选择“摄影”时，照片会同时显示在动态和摄影栏目，并保留在摄影页。</p>
+          <p class="field-meta">支持 JPG、PNG、GIF、WebP；选择“摄影”时会自动登记摄影产出并计入折线图，照片同时显示在动态和摄影栏目。</p>
           <div class="upload-previews" id="moment-previews" aria-live="polite"></div>
         </div>
         <div class="upload-actions">
@@ -177,12 +177,12 @@
         </section>
         <section class="manage-section" aria-labelledby="manage-moments-title">
           <div class="manage-section-head"><h3 id="manage-moments-title">动态</h3><span class="manage-count" id="manage-moments-count"></span></div>
-          <p class="manage-note">删除动态会同时移除这条动态及其照片文件，从动态页和搜索中消失；摄影动态还会从摄影页和首页摄影区块移除。这里会列出所有动态，包括已经超过七天窗口的条目。</p>
+          <p class="manage-note">删除动态会同时移除这条动态及其照片文件，从动态页和搜索中消失；摄影动态还会从摄影页和首页摄影区块移除，并一并删除它自动登记的摄影产出记录（折线图不再计入）。这里会列出所有动态，包括已经超过七天窗口的条目。</p>
           <div class="manage-list" id="manage-moments-list"></div>
         </section>
         <section class="manage-section" aria-labelledby="manage-outputs-title">
           <div class="manage-section-head"><h3 id="manage-outputs-title">产出记录</h3><span class="manage-count" id="manage-outputs-count"></span></div>
-          <p class="manage-note">删除产出<strong>只移除这条产出记录</strong>（动态提示和折线图统计），不会删除原始文章、项目页面或独立内容。项目自动生成的动态提示也可以在这里单独删除。</p>
+          <p class="manage-note">删除产出<strong>只移除这条产出记录</strong>（动态提示和折线图统计），不会删除原始文章、项目页面或独立内容。每次摄影上传会自动登记一条“摄影产出”；单独删除它只会让折线图少计一次，照片仍保留在动态和摄影页。项目自动生成的动态提示也可以在这里单独删除。</p>
           <div class="manage-list" id="manage-outputs-list"></div>
         </section>
         <section class="manage-section" aria-labelledby="manage-project-title">

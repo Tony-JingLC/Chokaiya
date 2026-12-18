@@ -178,6 +178,18 @@ async function handlePublishMoment(request, response) {
     if (body.kind === 'status' && !entry.text) delete entry.text;
     document.moments.push(entry);
     await writeContentJson('content/moments.json', document);
+    if (body.kind === 'photography') {
+      const outputsDoc = await readContentJson('content/outputs.json', 'blog', '产出');
+      for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+      outputsDoc.photography.push({
+        id: `photo-${id}`,
+        publishedAt: entry.publishedAt,
+        title: entry.caption || '摄影作品',
+        url: `photography/index.html#photo-${id}`,
+        momentId: id
+      });
+      await writeContentJson('content/outputs.json', outputsDoc);
+    }
     await build();
     return entry;
   });
@@ -463,6 +475,12 @@ async function handleDeleteContent(request, response) {
         await rm(photoFile, { force:true });
       }
       await writeContentJson('content/moments.json', momentsDoc);
+      if (removed.kind === 'photography') {
+        const outputsDoc = await readContentJson('content/outputs.json', 'blog', '产出');
+        for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+        outputsDoc.photography = outputsDoc.photography.filter(entry => entry?.momentId !== id && entry?.id !== `photo-${id}`);
+        await writeContentJson('content/outputs.json', outputsDoc);
+      }
       await build();
       return { deleted:{ kind, id, preview:String(removed.kind === 'photography' ? removed.caption || '摄影动态' : removed.text || '动态') } };
     }
