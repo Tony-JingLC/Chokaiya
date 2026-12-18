@@ -47,10 +47,8 @@
     .study{--accent:#214de0;position:relative;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:3px;overflow:hidden;box-shadow:0 2px 0 rgba(23,27,24,.06);transition:transform .3s ease,box-shadow .3s ease}
     .study:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(25,33,27,.12)}
     .study:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1.45fr .55fr;align-items:stretch}
-    .study:nth-child(5){grid-column:1/-1;display:grid;grid-template-columns:.55fr 1.45fr;align-items:stretch}
-    .study:nth-child(5) .study-media{order:2;border-right:0;border-left:1px solid var(--line)}
     .study-media{position:relative;background:#d8d8d2;overflow:hidden;border-bottom:1px solid var(--line);aspect-ratio:16/10.5}
-    .study:nth-child(3) .study-media,.study:nth-child(5) .study-media{aspect-ratio:auto;border-bottom:0;min-height:420px}
+    .study:nth-child(3) .study-media{aspect-ratio:auto;border-bottom:0;min-height:420px}
     .study-media img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
     .study:hover .study-media img{transform:scale(1.025)}
     .study-media::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 72%,rgba(8,11,10,.32));pointer-events:none}
@@ -77,7 +75,7 @@
     .foot-meta a{display:block;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:8px}
     @media(max-width:900px){
       .wrap{width:min(100% - 40px,1320px)}.topbar-inner{height:56px}.brand{font-size:20px}.top-meta span{display:none}.hero{padding:55px 0 42px}.hero-bottom{display:block}.hero-note{text-align:left;margin-top:18px;max-width:330px}.grid{grid-template-columns:1fr;gap:18px}
-      .study:nth-child(3),.study:nth-child(5){grid-column:auto;display:flex}.study:nth-child(5) .study-media{order:0;border-left:0;border-bottom:1px solid var(--line)}.study:nth-child(3) .study-media,.study:nth-child(5) .study-media{aspect-ratio:16/10.5;min-height:0}.study-media{aspect-ratio:16/11.5}
+      .study:nth-child(3){grid-column:auto;display:flex}.study:nth-child(3) .study-media{aspect-ratio:16/10.5;min-height:0}.study-media{aspect-ratio:16/11.5}
     }
     @media(max-width:520px){
       .hero h1{font-size:49px}.hero-intro{font-size:14px}.hero-note{font-size:8px}.study-body{padding:21px 19px}.study-name{font-size:31px}.study-desc{font-size:12px}.foot strong{font-size:24px}.foot-meta{text-align:left}
@@ -88,8 +86,8 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="../../index.html"><i>✺</i>Chōkaiya / Design Lab</a>
-      <div class="top-meta"><span>Homepage studies · Winter 2026</span><a href="../../index.html">返回正式首页 ↗</a></div>
+      <a class="brand" href="../index.html"><i>✺</i>Chōkaiya / Design Lab</a>
+      <div class="top-meta"><span>Homepage studies · Winter 2026</span><a href="../index.html">返回正式首页 ↗</a></div>
     </div>
   </header>
 
@@ -164,7 +162,7 @@
   <footer class="foot">
     <div class="wrap foot-inner">
       <div><strong>喜欢哪一个？或者，想把哪两个拼在一起？</strong><p>这些只是主页视觉方向稿，没有接入正式构建，也没有替换线上首页。选定方向后，我可以再做细节调整并把它接回真实内容与现有功能。</p></div>
-      <div class="foot-meta"><a href="../../index.html">← 看看现在的正式首页</a>CHŌKAIYA DESIGN LAB · 2026.12 · 5 STUDIES</div>
+      <div class="foot-meta"><a href="../index.html">← 看看现在的正式首页</a>CHŌKAIYA DESIGN LAB · 2026.12 · 5 STUDIES</div>
     </div>
   </footer>
 </body>
