@@ -2,8 +2,8 @@
 
 这是供本地验收的静态个人网站，现已托管在 GitHub Pages：
 
-- 仓库：<https://github.com/Tony-JingLC/MyWebsite>
-- 在线站点：<https://tony-jinglc.github.io/MyWebsite/>
+- 仓库：<https://github.com/Tony-JingLC/Chokaiya>
+- 在线站点：<https://tony-jinglc.github.io/Chokaiya/>
 - 上线提交的只是生成的公开静态文件；`upload/`、`studio/`、`preview.mjs` 和内容源文件不会上传到 Pages 站点。
 
 ## 打开方式
