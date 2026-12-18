@@ -63,6 +63,21 @@ node preview.mjs
 - 输入可选昵称和留言正文即可发布，纯文本保存到 `content/guestbook.json` 并显示在关于页留言板；保留换行，但 **不解析 Markdown，也不渲染 HTML**，尖括号等会按文字转义显示。
 - 留言没有七天限制，也没有分页或删除界面；目前可直接编辑 `content/guestbook.json` 管理。未填昵称时显示“访客”。
 
+## 一键上传新的 HTML 网页
+
+桌面上的 **「上传新网页」** 快捷方式（项目根目录的 `上传新网页.cmd` 是指向同一功能的启动文件）用于发布自己已有的完整 HTML 页面：
+
+1. 双击「上传新网页」。
+2. 在弹出的文件选择窗口中选择一个 `.html` 或 `.htm` 文件。
+3. 脚本会自动复制文件、提交 Git、推送到 GitHub，并等待 GitHub Pages 上线；成功后会把网址复制到剪贴板并自动用浏览器打开。
+
+- 页面保存在 `pages/<slug>/index.html`，访问地址是 `https://tony-jinglc.github.io/Chokaiya/pages/<slug>/`。
+- `<slug>` 默认由文件名自动生成：英文字母、数字保留，其他字符变成连字符并转小写。文件名为 `index.html` 时使用所在文件夹名；中文等无法生成英文名的文件会使用 `page-年月日-时分秒`。
+- 再次选择同名、同 slug 的文件会更新该页面；选择其他文件名会生成另一个页面。终端窗口会明确显示最终网址。
+- **只会上传你选中的那一个 HTML 文件本身。** 如果 HTML 依赖同目录的 CSS、JS、图片等相对路径资源，目前不会被一起复制；请使用内嵌样式/脚本和在线资源，或把整套素材交给助手接入。CSS/JS 文件不会被当成 HTML 执行上传。
+- 脚本实现：`上传新网页.cmd` 调用 `tools/publish-html.ps1`。脚本会检测本机 Clash 代理（7897 等端口）用于推送，失败时会保留窗口并提示；需要重新上传同名页面即可重试。
+- 工作流的发布范围已加入 `pages/` 目录。上传任意 HTML 不会进入首页、博客、动态等既有栏目，也不会被首页搜索索引；除非以后在页面里添加指向它的链接。
+
 ## 近期产出折线图的数据来源
 
 折线图只统计 `content/outputs.json` 中登记的产出记录，以及构建时仍在七天窗口内的那些记录：
@@ -114,6 +129,6 @@ node render-markdown.test.mjs
 ## GitHub Pages 自动发布
 
 - 工作流：`.github/workflows/pages.yml`，推送到 `main` 或手动运行 `workflow_dispatch` 时触发。
-- 流程先运行 `build.mjs`、`verify.mjs` 和全部测试，再把 `index.html`、`projects/`、`blog/`、`moments/`、`photography/`、`about/`、`contact/`、`guestbook/`、`assets/` 复制到 `_site`，移除仅供本地上传的 `upload.js/css`，写入 `.nojekyll` 后作为 Pages artifact 部署。
-- 不进入 `_site` 的文件包括：`upload/`、`studio/`、`preview.mjs`、`build.mjs`、`content/`、测试、文档和 `.github/`。因此线上 `/upload/index.html`、`/preview.mjs`、`/content/posts.json` 等路径返回 404。
+- 流程先运行 `build.mjs`、`verify.mjs` 和全部测试，再把 `index.html`、`projects/`、`blog/`、`moments/`、`photography/`、`about/`、`contact/`、`guestbook/`、`assets/`、`pages/` 复制到 `_site`，移除仅供本地上传的 `upload.js/css`，写入 `.nojekyll` 后作为 Pages artifact 部署。
+- 不进入 `_site` 的文件包括：`upload/`、`studio/`、`preview.mjs`、`build.mjs`、`tools/`、`content/`、测试、文档和 `.github/`。因此线上 `/upload/index.html`、`/preview.mjs`、`/content/posts.json` 等路径返回 404。
 - 仓库已启用 Pages 的 GitHub Actions 部署源并要求 HTTPS。首次推送后工作流已成功完成。
