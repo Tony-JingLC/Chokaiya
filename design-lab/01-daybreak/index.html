@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex">
+  <title>天光 · DAYBREAK — Chōkaiya 首页概念 01</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    @font-face{font-family:'NotoSerifDisplay';src:url('../assets/fonts/NotoSerif-Variable.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+    @font-face{font-family:'HanSerif';src:url('../assets/fonts/ChokaiSerifCN-VF.ttf.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+    :root{
+      --ink:#0b0d17;--night:#11142b;--paper:#f7f4ec;--paper-2:#eeeae0;--text:#172035;--muted:#667085;
+      --serif:'NotoSerifDisplay','HanSerif','Songti SC',serif;--sans:'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;--mono:'Cascadia Mono','Consolas',monospace;
+      --line:rgba(17,26,49,.15);--accent:#e9aa70;--accent-ink:#613714;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--text);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
+    img{display:block;max-width:100%}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    ::selection{background:#f0c895;color:#24170b}
+    :focus-visible{outline:2px solid #ffbf83;outline-offset:4px}
+    .skip{position:absolute;left:16px;top:-60px;z-index:50;background:#fff;color:#111;padding:8px 14px;border-radius:4px}.skip:focus{top:16px}
+    .wrap{width:min(100% - 64px,1240px);margin:0 auto}
+    .hero{position:relative;min-height:100svh;overflow:hidden;color:#fff;isolation:isolate;background:#11142b}
+    .hero[data-scene="0"]{--wash:#10122c;--glow:#e2a47e}
+    .hero[data-scene="1"]{--wash:#0e2647;--glow:#a8c5ef}
+    .hero[data-scene="2"]{--wash:#181633;--glow:#e8b38c}
+    .hero[data-scene="3"]{--wash:#20142c;--glow:#f4b066}
+    .hero-media,.hero-media::after{position:absolute;inset:0}
+    .hero-media{z-index:-3;background:#121528}
+    .scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transform:scale(1.035);transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+    .scene-img.is-active{opacity:1;transform:scale(1)}
+    .scene-img[data-scene="1"]{object-position:center 44%}
+    .hero-media::after{content:"";z-index:1;background:linear-gradient(90deg,var(--wash) 0%,color-mix(in srgb,var(--wash) 88%,transparent) 30%,color-mix(in srgb,var(--wash) 38%,transparent) 56%,transparent 78%),linear-gradient(0deg,rgba(5,7,17,.78) 0%,transparent 38%,rgba(5,7,17,.1) 75%)}
+    .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 500px at 82% 14%,color-mix(in srgb,var(--glow) 25%,transparent),transparent 70%);mix-blend-mode:screen;transition:background .8s ease}
+    .hero-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+    .site-head{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 44px}
+    .brand{font-family:var(--serif);font-size:28px;line-height:1;letter-spacing:-.025em;font-weight:650;color:#fff}
+    .brand .o{position:relative;display:inline-block}
+    .brand .o::after{content:"";position:absolute;left:50%;top:-.08em;width:.28em;height:.28em;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+    .main-nav{display:flex;align-items:center;gap:28px;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.78)}
+    .main-nav a{position:relative;padding:5px 0}
+    .main-nav a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--accent);transition:right .25s ease}
+    .main-nav a:hover::after,.main-nav a:focus-visible::after{right:0}
+    .nav-cta{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.34);border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:.08em;background:rgba(10,12,25,.16);backdrop-filter:blur(8px)}
+    .nav-cta:hover{background:#fff;color:var(--ink);border-color:#fff}
+    .hero-content{position:relative;z-index:2;width:min(100% - 88px,1180px);margin:0 auto;padding:clamp(170px,24vh,245px) 0 190px}
+    .hero-eyebrow{display:flex;align-items:center;gap:12px;font:600 11px/1.4 var(--mono);letter-spacing:.2em;color:rgba(255,255,255,.72);margin:0 0 28px}
+    .hero-eyebrow::before{content:"";width:38px;height:1px;background:var(--accent)}
+    .hero h1{font-family:var(--serif);font-weight:350;font-size:clamp(64px,8.9vw,132px);line-height:1.04;letter-spacing:-.055em;margin:0;max-width:780px;text-wrap:balance;text-shadow:0 3px 35px rgba(0,0,0,.16)}
+    .hero h1 em{font-style:normal;color:#ffcc96;position:relative;display:inline-block}
+    .hero h1 em::after{content:"";position:absolute;height:2px;left:5%;right:1%;bottom:.11em;background:linear-gradient(90deg,#ffcf9c,transparent);opacity:.7;transform:rotate(-1.2deg)}
+    .hero-lede{max-width:500px;color:rgba(255,255,255,.8);font-size:16px;line-height:1.95;margin:30px 0 0;letter-spacing:.02em}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+    .btn{display:inline-flex;justify-content:center;align-items:center;gap:12px;min-height:48px;padding:10px 21px;border-radius:999px;font-size:13px;font-weight:650;letter-spacing:.04em;border:1px solid transparent;transition:transform .2s ease,background .2s ease,color .2s ease}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:#ffd0a0;color:#301b0c}
+    .btn-primary:hover{background:#fff0dd}
+    .btn-ghost{border-color:rgba(255,255,255,.36);color:#fff;background:rgba(10,12,25,.15);backdrop-filter:blur(8px)}
+    .btn-ghost:hover{background:rgba(255,255,255,.14)}
+    .btn .arrow{font-size:16px;line-height:1}
+    .scene-caption{position:absolute;z-index:3;right:44px;bottom:114px;text-align:right;max-width:310px;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+    .scene-index{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.14em;color:#ffd4a9;margin-bottom:8px}
+    .scene-caption h2{font-family:var(--serif);font-weight:450;font-size:26px;letter-spacing:-.025em;margin:0 0 2px}
+    .scene-caption p{margin:0;font-size:12px;letter-spacing:.07em;color:rgba(255,255,255,.68)}
+    .light-rail{position:absolute;z-index:4;left:50%;bottom:39px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border:1px solid rgba(255,255,255,.23);border-radius:999px;background:rgba(10,12,25,.32);backdrop-filter:blur(16px);box-shadow:0 16px 45px rgba(0,0,0,.22);max-width:calc(100% - 32px)}
+    .light-rail button{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.68);border-radius:999px;cursor:pointer;padding:8px 15px;display:flex;align-items:baseline;gap:7px;white-space:nowrap;transition:background .2s ease,color .2s ease}
+    .light-rail button b{font:500 10px/1.2 var(--mono);letter-spacing:.04em}
+    .light-rail button span{font-size:12px;letter-spacing:.08em}
+    .light-rail button:hover{color:#fff}
+    .light-rail button[aria-pressed="true"]{background:#fff1df;color:#2c1b0e}
+    .scroll-hint{position:absolute;z-index:3;left:44px;bottom:44px;color:rgba(255,255,255,.62);font:500 10px/1.4 var(--mono);letter-spacing:.15em;display:flex;align-items:center;gap:10px}
+    .scroll-hint span{display:inline-block;animation:drift 2.4s ease-in-out infinite}
+    @keyframes drift{50%{transform:translateY(4px)}}
+    .work{padding:98px 0 110px;background:var(--paper);position:relative}
+    .section-intro{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:38px}
+    .kicker{display:block;font:600 11px/1.5 var(--mono);letter-spacing:.17em;color:#8a5c37;margin-bottom:12px}
+    .section-intro h2{font-family:var(--serif);font-weight:400;font-size:clamp(35px,4.3vw,58px);line-height:1.15;letter-spacing:-.045em;margin:0}
+    .section-intro h2 em{font-style:normal;color:#9a6e4b}
+    .section-intro p{max-width:320px;font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 3px;text-align:right}
+    .work-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .project-feature{grid-column:span 8;grid-row:span 2;position:relative;overflow:hidden;min-height:560px;background:#0c1325;color:#f7f4ec;border-radius:10px;padding:42px;display:flex;flex-direction:column;isolation:isolate}
+    .project-feature::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(650px 420px at 95% 0%,rgba(100,154,232,.23),transparent 68%),linear-gradient(145deg,#111a31,#0a0e1b)}
+    .project-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;font:500 10px/1.4 var(--mono);letter-spacing:.14em;color:#a8bce1;text-transform:uppercase}
+    .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(190,215,255,.24);border-radius:999px;padding:5px 11px;color:#d3e4ff;background:rgba(161,192,255,.07)}
+    .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#9ec9ff;box-shadow:0 0 10px #8abbff}
+    .project-feature h3{font-family:var(--serif);font-size:clamp(46px,5.2vw,76px);line-height:1;letter-spacing:-.045em;font-weight:450;margin:58px 0 16px;position:relative;z-index:2}
+    .project-feature .project-desc{max-width:330px;font-size:14px;line-height:1.9;color:#b9c4d9;margin:0;position:relative;z-index:2}
+    .text-cta{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:650;letter-spacing:.04em;color:#ffd1a1;margin-top:24px;position:relative;z-index:2;width:max-content;border-bottom:1px solid rgba(255,209,161,.35);padding-bottom:4px}
+    .text-cta:hover{color:#fff;border-color:#fff}
+    .project-visual{position:absolute;right:34px;bottom:37px;width:54%;z-index:1}
+    .project-visual .screen-main{position:relative;border-radius:13px;overflow:hidden;border:1px solid rgba(208,221,255,.24);box-shadow:0 32px 70px rgba(0,0,0,.42);transform:rotate(2.2deg);transition:transform .5s ease}
+    .project-feature:hover .screen-main{transform:rotate(0deg) translateY(-4px)}
+    .project-visual .screen-small{position:absolute;left:-34px;bottom:-20px;width:39%;border-radius:10px;border:1px solid rgba(208,221,255,.3);box-shadow:0 20px 45px rgba(0,0,0,.5);transform:rotate(-5deg);overflow:hidden}
+    .project-visual .screen-thin{position:absolute;right:-19px;top:-40px;width:22%;border-radius:9px;overflow:hidden;border:1px solid rgba(208,221,255,.28);box-shadow:0 18px 36px rgba(0,0,0,.4);transform:rotate(7deg)}
+    .journal-card{grid-column:span 4;background:#fffdf7;border:1px solid var(--line);border-radius:10px;padding:32px;display:flex;flex-direction:column;min-height:270px;transition:transform .25s ease,box-shadow .25s ease}
+    .journal-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(39,33,20,.08)}
+    .journal-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 10px/1.4 var(--mono);letter-spacing:.12em;color:#8a7b68}
+    .journal-card h3{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.35;letter-spacing:-.025em;margin:26px 0 8px}
+    .journal-card p{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 22px}
+    .journal-card .journal-arrow{margin-top:auto;font-size:28px;color:#a5724b;line-height:1;align-self:flex-end}
+    .numbers-card{grid-column:span 4;background:#e8ecf2;border:1px solid rgba(31,49,84,.13);border-radius:10px;padding:27px 28px;display:flex;flex-direction:column;justify-content:space-between;min-height:270px}
+    .numbers-head{display:flex;justify-content:space-between;font:500 10px/1.4 var(--mono);letter-spacing:.12em;color:#566177}
+    .numbers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}
+    .number-item{border-left:1px solid rgba(31,49,84,.2);padding-left:11px}
+    .number-item strong{display:block;font-family:var(--serif);font-size:38px;line-height:1;font-weight:500;letter-spacing:-.04em}
+    .number-item span{font-size:11px;color:#5c677a;display:block;margin-top:5px}
+    .numbers-note{font-size:12px;line-height:1.7;color:#5c677a;margin:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .numbers-note a{color:#2c4d7c;border-bottom:1px solid rgba(44,77,124,.35);padding-bottom:2px}
+    .photo-ribbon{padding:86px 0 0}
+    .ribbon-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}
+    .ribbon-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.5vw,46px);letter-spacing:-.04em;line-height:1.2;margin:7px 0 0}
+    .ribbon-head .kicker{margin:0}
+    .ribbon-link{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:650;color:#6e4a2f;border-bottom:1px solid rgba(110,74,47,.35);padding-bottom:3px;white-space:nowrap}
+    .frames{display:grid;grid-template-columns:1.12fr .82fr 1.12fr .82fr;gap:13px;align-items:end}
+    .frame{position:relative;display:block;overflow:hidden;border-radius:7px;background:#dcd9d2;min-height:200px;box-shadow:0 12px 32px rgba(38,32,22,.1)}
+    .frame img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+    .frame:hover img{transform:scale(1.045)}
+    .frame:nth-child(1),.frame:nth-child(3){aspect-ratio:4/3}
+    .frame:nth-child(2),.frame:nth-child(4){aspect-ratio:3/4}
+    .frame .num{position:absolute;top:12px;left:12px;color:#fff;background:rgba(10,15,25,.4);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.24);border-radius:999px;font:500 10px/1.4 var(--mono);padding:3px 8px}
+    .frame .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;color:#fff;font-size:11px;letter-spacing:.08em;background:linear-gradient(transparent,rgba(6,8,14,.66))}
+    .dispatches{padding:86px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+    .dispatches h2{font-family:var(--serif);font-size:clamp(34px,4.3vw,54px);font-weight:400;line-height:1.22;letter-spacing:-.04em;margin:8px 0 18px}
+    .dispatches .intro-copy{color:var(--muted);font-size:14px;line-height:1.95;max-width:400px;margin:0}
+    .feed{border-top:1px solid var(--line)}
+    .feed-item{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);transition:padding .2s ease,background .2s ease}
+    .feed-item:hover{padding-left:8px;background:rgba(255,255,255,.4)}
+    .feed-date{font:500 11px/1.5 var(--mono);letter-spacing:.03em;color:#7d705f}
+    .feed-title{font-size:14px;font-weight:600;letter-spacing:.01em}
+    .feed-title small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+    .feed-arrow{color:#92694b;font-size:16px}
+    .site-foot{margin-top:104px;background:#0e1326;color:#e8e8ef;padding:72px 0 26px}
+    .foot-main{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:end;padding-bottom:54px;border-bottom:1px solid rgba(255,255,255,.15)}
+    .foot-eyebrow{font:500 10px/1.4 var(--mono);letter-spacing:.16em;color:#d8a67c;margin:0 0 13px}
+    .site-foot h2{font-family:var(--serif);font-weight:350;font-size:clamp(36px,4.8vw,64px);line-height:1.2;letter-spacing:-.04em;margin:0 0 19px}
+    .site-foot h2 em{color:#ffca95;font-style:normal}
+    .site-foot .foot-lede{font-size:13px;color:#aab2c8;line-height:1.85;max-width:440px;margin:0}
+    .foot-cta{display:inline-flex;gap:9px;align-items:center;font-size:13px;font-weight:650;color:#ffd1a3;border-bottom:1px solid rgba(255,209,163,.42);padding-bottom:4px;margin-top:24px}
+    .foot-links{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+    .foot-links a{font-size:13px;color:#bcc4d8;display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12);padding:9px 0}
+    .foot-links a:hover{color:#fff}
+    .foot-base{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:20px;font:500 10px/1.7 var(--mono);letter-spacing:.06em;color:#8d97b0}
+    .foot-base a:hover{color:#fff}
+    .lightbox{border:0;padding:0;max-width:min(1100px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:#0b0d17;color:#fff;border-radius:8px;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.5)}
+    .lightbox::backdrop{background:rgba(5,7,14,.88);backdrop-filter:blur(7px)}
+    .lightbox img{width:auto;max-width:100%;max-height:calc(100dvh - 130px);margin:auto;object-fit:contain;background:#05060a}
+    .lightbox-bar{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 16px 12px 22px}
+    .lightbox-bar p{margin:0;font-size:12px;letter-spacing:.04em;color:#d4d8e5}
+    .lightbox-close{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:999px;padding:5px 13px;font-size:12px;cursor:pointer}
+    @media(max-width:1050px){
+      .project-feature{grid-column:span 12;min-height:520px}.journal-card,.numbers-card{grid-column:span 6}
+      .project-visual{width:58%}.project-feature h3{margin-top:46px}
+      .frames{grid-template-columns:1fr 1fr}.frame:nth-child(1),.frame:nth-child(3){aspect-ratio:4/3}
+    }
+    @media(max-width:760px){
+      .wrap{width:min(100% - 36px,1240px)}
+      .site-head{padding:20px 20px;gap:12px}.brand{font-size:24px}.main-nav{display:none}.nav-cta{padding:7px 12px;font-size:11px}
+      .hero-content{width:calc(100% - 40px);padding:140px 0 230px}.hero h1{font-size:clamp(54px,15.3vw,84px)}.hero-lede{font-size:14px;max-width:340px;margin-top:23px}
+      .hero-media::after{background:linear-gradient(0deg,rgba(8,10,23,.92) 0%,rgba(8,10,23,.52) 43%,rgba(8,10,23,.16) 78%),linear-gradient(90deg,rgba(8,10,23,.58),transparent 78%)}
+      .scene-caption{right:20px;bottom:103px;max-width:230px}.scene-caption h2{font-size:20px}.scene-caption p{font-size:10px}
+      .scroll-hint{display:none}.light-rail{left:20px;right:20px;bottom:26px;transform:none;width:max-content;max-width:calc(100% - 40px);overflow-x:auto;justify-content:flex-start}.light-rail button{padding:8px 11px}.light-rail button span{font-size:11px}
+      .work{padding:66px 0 76px}.section-intro{display:block;margin-bottom:26px}.section-intro p{text-align:left;margin-top:14px;max-width:unset}
+      .work-grid{display:flex;flex-direction:column}.project-feature{padding:27px 22px;min-height:590px;border-radius:8px}.project-feature h3{font-size:52px;margin-top:40px}.project-visual{width:73%;right:19px;bottom:36px}.project-visual .screen-small{left:-26px;width:44%}.project-visual .screen-thin{display:none}
+      .journal-card,.numbers-card{padding:25px;min-height:0}.journal-card h3{font-size:25px;margin-top:19px}.journal-card .journal-arrow{display:none}.numbers-card{min-height:230px}
+      .photo-ribbon,.dispatches{padding-top:58px}.ribbon-head{display:block}.ribbon-link{display:inline-flex;margin-top:14px}.frames{gap:8px}.frame .cap{font-size:10px;padding:28px 9px 9px}
+      .dispatches{grid-template-columns:1fr;gap:32px}.feed-item{grid-template-columns:66px 1fr auto}
+      .site-foot{margin-top:68px;padding:52px 0 22px}.foot-main{grid-template-columns:1fr;gap:36px;padding-bottom:34px}.foot-links{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:420px){
+      .hero h1{font-size:54px}.project-feature{min-height:630px}.project-visual{width:85%;right:14px}.project-visual .screen-small{left:-14px;width:44%}.light-rail button b{display:none}.light-rail button span{font-size:11px}
+      .frames{gap:6px}.frame .num{top:7px;left:7px;font-size:9px}.frame .cap{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-head">
+    <a class="brand" href="../../index.html" aria-label="Chōkaiya 正式首页">Ch<span class="o">ō</span>kaiya</a>
+    <nav class="main-nav" aria-label="主要导航">
+      <a href="../../projects/index.html">项目</a>
+      <a href="../../blog/index.html">博客</a>
+      <a href="../../moments/index.html">动态</a>
+      <a href="../../photography/index.html">摄影</a>
+      <a href="../../about/index.html">关于</a>
+    </nav>
+    <a class="nav-cta" href="../../about/index.html#contact">联系我 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="hero" data-scene="2" aria-labelledby="hero-title">
+      <div class="hero-media" aria-hidden="true">
+        <img class="scene-img" data-scene="0" src="../assets/photos/beijing-01.jpg" alt="">
+        <img class="scene-img" data-scene="1" src="../assets/photos/beijing-02.jpg" alt="">
+        <img class="scene-img is-active" data-scene="2" src="../assets/photos/beijing-03.jpg" alt="">
+        <img class="scene-img" data-scene="3" src="../assets/photos/beijing-04.jpg" alt="">
+      </div>
+      <div class="hero-grain" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">FIELD NOTES / 2026 WINTER</p>
+        <h1 id="hero-title">把日常<br>照成<em>光。</em></h1>
+        <p class="hero-lede">做一点好用的工具，写一些慢下来的字，拍下在北京遇见的屋檐、松影与天光。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../../photography/index.html">看摄影作品 <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="#work">浏览近作 <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <aside class="scene-caption" aria-live="polite" aria-atomic="true">
+        <span class="scene-index" id="sceneIndex">02 / 04 · 15:40</span>
+        <h2 id="sceneTitle">北京 • 地坛&amp;角楼</h2>
+        <p id="sceneMeta">斜阳 · 4 张照片 · 摄影档案</p>
+      </aside>
+      <div class="light-rail" role="group" aria-label="切换首页天光氛围">
+        <button type="button" data-scene="0" aria-pressed="false"><b>06:47</b><span>初光</span></button>
+        <button type="button" data-scene="1" aria-pressed="false"><b>10:12</b><span>晴窗</span></button>
+        <button type="button" data-scene="2" aria-pressed="true"><b>15:40</b><span>斜阳</span></button>
+        <button type="button" data-scene="3" aria-pressed="false"><b>17:55</b><span>金瓦</span></button>
+      </div>
+      <a class="scroll-hint" href="#work">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="work" id="work">
+      <div class="wrap">
+        <header class="section-intro">
+          <div><span class="kicker">01 — SELECTED WORK</span><h2>近作 / <em>In the making.</em></h2></div>
+          <p>一个尚未完成的 Android 小工具，一篇关于理解与沟通的长文，还有一组在北京收集的光。</p>
+        </header>
+
+        <div class="work-grid">
+          <article class="project-feature">
+            <div class="project-topline"><span>FEATURED PROJECT / 01</span><span class="pill">IN DEVELOPMENT</span></div>
+            <h3>ToolsBox</h3>
+            <p class="project-desc">一组面向 Android 的本地小工具。从铁磁探测、颜色识别到 Unicode 字符与桌面时钟，安静地待在手机里。</p>
+            <a class="text-cta" href="../../projects/toolsbox/index.html">认识 ToolsBox <span aria-hidden="true">↗</span></a>
+            <div class="project-visual" aria-hidden="true">
+              <img class="screen-main" src="../../assets/projects/toolsbox/u-mxt0tvyy-54771c-04.jpg" alt="">
+              <img class="screen-small" src="../../assets/projects/toolsbox/u-mxt0tvyy-54771c-03.jpg" alt="">
+              <img class="screen-thin" src="../../assets/projects/toolsbox/u-mxt0tvyy-54771c-06.jpg" alt="">
+            </div>
+          </article>
+
+          <article class="journal-card">
+            <div class="journal-meta"><span>JOURNAL / 01</span><span>未注明日期</span></div>
+            <h3>文化冲突<br>解决方案</h3>
+            <p>从中英远程教育合作出发，讨论文化冲突的根源、面子协商、时间观念与沟通方案。</p>
+            <a class="journal-arrow" href="../../blog/cultural-conflict-solutions/index.html" aria-label="阅读《文化冲突解决方案》">↗</a>
+          </article>
+
+          <article class="numbers-card">
+            <div class="numbers-head"><span>RECENT OUTPUT / 07 DAYS</span><span>12.12 — 12.18</span></div>
+            <div class="numbers-grid">
+              <div class="number-item"><strong>01</strong><span>项目</span></div>
+              <div class="number-item"><strong>01</strong><span>摄影</span></div>
+              <div class="number-item"><strong>00</strong><span>博客</span></div>
+            </div>
+            <p class="numbers-note"><span>最近七天：项目与摄影各记一次。</span><a href="../../moments/index.html">看动态 ↗</a></p>
+          </article>
+        </div>
+
+        <section class="photo-ribbon" aria-labelledby="frames-title">
+          <div class="ribbon-head">
+            <div><span class="kicker">02 — PHOTOGRAPHS</span><h2 id="frames-title">北京，一日里的四束光</h2></div>
+            <a class="ribbon-link" href="../../photography/index.html">打开摄影档案 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="frames">
+            <a class="frame" href="../assets/photos/beijing-01.jpg" data-lightbox data-caption="红墙与松影">
+              <img src="../assets/photos/beijing-01.jpg" alt="红墙上的松影" loading="lazy"><span class="num">01 / 04</span><span class="cap">红墙与松影</span>
+            </a>
+            <a class="frame" href="../assets/photos/beijing-02.jpg" data-lightbox data-caption="秋叶的缝隙">
+              <img src="../assets/photos/beijing-02.jpg" alt="仰拍秋叶与松枝" loading="lazy"><span class="num">02 / 04</span><span class="cap">秋叶的缝隙</span>
+            </a>
+            <a class="frame" href="../assets/photos/beijing-03.jpg" data-lightbox data-caption="云下的角楼">
+              <img src="../assets/photos/beijing-03.jpg" alt="云层下的古建筑角楼" loading="lazy"><span class="num">03 / 04</span><span class="cap">云下的角楼</span>
+            </a>
+            <a class="frame" href="../assets/photos/beijing-04.jpg" data-lightbox data-caption="蓝天下的一角金瓦">
+              <img src="../assets/photos/beijing-04.jpg" alt="晴空下的金色屋脊" loading="lazy"><span class="num">04 / 04</span><span class="cap">蓝天下的一角金瓦</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="dispatches" aria-labelledby="dispatch-title">
+          <div>
+            <span class="kicker">03 — DISPATCHES</span>
+            <h2 id="dispatch-title">这里最近<br>发生的事。</h2>
+            <p class="intro-copy">摄影、更新、新的文字，都会在动态里留下短短的记号。动态只展示最近七天，摄影页则把每一组照片留得更久。</p>
+          </div>
+          <div class="feed">
+            <a class="feed-item" href="../../photography/index.html#photo-m-mxt1nso9-6f343e">
+              <span class="feed-date">12.18</span><span class="feed-title">上传了新摄影<small>北京 • 地坛&amp;角楼 · 4 张照片</small></span><span class="feed-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="feed-item" href="../../projects/toolsbox/index.html">
+              <span class="feed-date">12.18</span><span class="feed-title">ToolsBox 有新的更新<small>新增 6 张项目截图</small></span><span class="feed-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="feed-item" href="../../blog/cultural-conflict-solutions/index.html">
+              <span class="feed-date">READ</span><span class="feed-title">文化冲突解决方案<small>中英远程教育合作中的沟通笔记</small></span><span class="feed-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="feed-item" href="../../about/index.html#guestbook">
+              <span class="feed-date">HELLO</span><span class="feed-title">留一句话<small>关于网站、工具、照片，或只是路过</small></span><span class="feed-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-main">
+        <div><p class="foot-eyebrow">STAY A WHILE</p><h2>很高兴，你路过<em>这里。</em></h2><p class="foot-lede">这是 Chōkaiya 的个人网站：记录有用的工具、缓慢的阅读，以及旅途中被光照亮的瞬间。</p><a class="foot-cta" href="../../about/index.html#contact">写一封信 <span aria-hidden="true">↗</span></a></div>
+        <nav class="foot-links" aria-label="页脚导航">
+          <a href="../../projects/index.html">项目 <span>↗</span></a><a href="../../blog/index.html">博客 <span>↗</span></a>
+          <a href="../../moments/index.html">动态 <span>↗</span></a><a href="../../photography/index.html">摄影 <span>↗</span></a>
+          <a href="../../blog/archive/index.html">归档 <span>↗</span></a><a href="../../about/index.html">关于 <span>↗</span></a>
+        </nav>
+      </div>
+      <div class="foot-base"><span>© 2026 Chōkaiya · 概念 01「天光」</span><span><a href="../index.html">← 返回设计稿列表</a></span></div>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="照片预览">
+    <div class="lightbox-bar"><p id="lightboxCaption"></p><button type="button" class="lightbox-close" id="lightboxClose">关闭</button></div>
+    <img id="lightboxImage" alt="">
+  </dialog>
+  <script>
+    (() => {
+      const hero = document.getElementById('hero');
+      const images = [...document.querySelectorAll('.scene-img')];
+      const buttons = [...document.querySelectorAll('.light-rail button')];
+      const indexEl = document.getElementById('sceneIndex');
+      const titleEl = document.getElementById('sceneTitle');
+      const metaEl = document.getElementById('sceneMeta');
+      const scenes = [
+        { stamp:'01 / 04 · 06:47', title:'北京 • 地坛&角楼', meta:'初光 · 红墙与松影' },
+        { stamp:'02 / 04 · 10:12', title:'北京 • 地坛&角楼', meta:'晴窗 · 秋叶的缝隙' },
+        { stamp:'03 / 04 · 15:40', title:'北京 • 地坛&角楼', meta:'斜阳 · 云下的角楼' },
+        { stamp:'04 / 04 · 17:55', title:'北京 • 地坛&角楼', meta:'金瓦 · 蓝天下的一角' }
+      ];
+      function setScene(index) {
+        const scene = scenes[index];
+        if (!scene) return;
+        hero.dataset.scene = String(index);
+        images.forEach(image => image.classList.toggle('is-active', Number(image.dataset.scene) === index));
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.scene) === index)));
+        indexEl.textContent = scene.stamp; titleEl.textContent = scene.title; metaEl.textContent = scene.meta;
+      }
+      buttons.forEach(button => button.addEventListener('click', () => setScene(Number(button.dataset.scene))));
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImage = document.getElementById('lightboxImage');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      document.querySelectorAll('[data-lightbox]').forEach(link => link.addEventListener('click', event => {
+        event.preventDefault();
+        lightboxImage.src = link.href; lightboxImage.alt = link.dataset.caption || '';
+        lightboxCaption.textContent = link.dataset.caption || '';
+        lightbox.showModal();
+      }));
+      document.getElementById('lightboxClose').addEventListener('click', () => lightbox.close());
+      lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+    })();
+  </script>
+</body>
+</html>
