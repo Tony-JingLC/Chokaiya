@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, hydratePosts, normalizePosts, sortPosts } from './build.mjs';
 
-const sampleDocument = JSON.parse((await readFile('content/posts.json', 'utf8')).replace(/^\uFEFF/, ''));
-assert.equal(sampleDocument.posts[0].slug, 'hello-chokaiya');
-assert.equal(sampleDocument.posts[0].publishedAt, null, 'the opening post remains an undated example');
+// Tests use their own fixture posts so they stay stable when the real site
+// publishes, renames, or deletes articles.
+const realDocument = JSON.parse((await readFile('content/posts.json', 'utf8')).replace(/^\uFEFF/, ''));
+assert.ok(Array.isArray(realDocument.posts), 'content/posts.json exposes a posts array for the live site');
 
 assert.throws(() => normalizePosts({ posts: [{ slug: 'Bad Slug', title: 'x', markdown: '# x' }] }), /slug/);
 assert.throws(() => normalizePosts({ posts: [{ slug: 'ok', title: 'x' }] }), /markdown/);
@@ -14,7 +15,14 @@ assert.throws(() => normalizePosts({ posts: [{ slug: 'same', title: 'a', markdow
 
 const rawPosts = {
   posts: [
-    ...sampleDocument.posts,
+    {
+      slug: 'hello-chokaiya',
+      title: '你好，这里是 Chōkaiya',
+      summary: '',
+      publishedAt: null,
+      original: true,
+      markdown: '# 这里会放些什么\n\n- 项目\n- 博客\n- 摄影\n'
+    },
     {
       slug: 'winter-reading-notes',
       title: '冬日读书笔记',
