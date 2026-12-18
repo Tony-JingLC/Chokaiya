@@ -476,7 +476,48 @@ function shell({ depth, page, title, content, description }) {
 <footer class="site-footer"><div class="container footer-inner"><div class="footer-left">© <span lang="ja">Chōkaiや</span></div><p class="translation-note" data-translation-notice hidden></p><div class="footer-right"><a href="${link('about/')}" data-i18n="about">关于</a></div></div></footer><button class="back-to-top" id="back-to-top" type="button" aria-label="返回顶部" data-i18n-aria="backTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 7-7 7 7M12 7v12"/></svg></button></body></html>`;
 }
 
-const emptyPhotos = `<div class="empty-panel"><div><h3 data-i18n="noPhotosTitle">摄影作品尚未公开</h3><p data-i18n="noPhotos">照片会在完成水印和隐私检查后展示。</p></div><span class="empty-mark" aria-hidden="true">∅</span></div>`;
+const emptyPhotos = `<div class="empty-panel"><div><h3 data-i18n="noPhotosTitle">还没有摄影作品</h3><p data-i18n="noPhotos">在“动态”里选择“摄影”并发布后，照片会显示在这里。</p></div><span class="empty-mark" aria-hidden="true">∅</span></div>`;
+
+function photographySource(photo, work, index) {
+  return photo.alt || (work.caption ? `${work.caption}（${index + 1}）` : `摄影作品 ${index + 1}`);
+}
+
+function renderPhotographyPage(works) {
+  if (!works.length) {
+    return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-stage"><span class="eyebrow">000 / PHOTOS</span><div><h2 data-i18n="noPhotosTitle">还没有摄影作品</h2><p data-i18n="noPhotos">在“动态”里选择“摄影”并发布后，照片会显示在这里。</p></div></div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>`;
+  }
+  const totalPhotos = works.reduce((count, work) => count + work.photos.length, 0);
+  const workCards = works.map((work, workIndex) => {
+    const caption = work.caption || '';
+    const photos = work.photos.map((photo, index) => {
+      const source = `../${photo.src}`;
+      const alt = photographySource(photo, work, index);
+      return `<a class="photo-work-shot" href="${escapeHtml(source)}" data-lightbox data-caption="${escapeHtml(caption)}" data-photo-alt="${escapeHtml(alt)}"><img src="${escapeHtml(source)}" alt="${escapeHtml(alt)}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"></a>`;
+    }).join('');
+    return `<article class="photo-work" id="photo-${escapeHtml(work.id)}">
+  <header class="photo-work-head"><div><span class="eyebrow">SERIES ${String(workIndex + 1).padStart(2, '0')}</span>${caption ? `<h2 data-user-content>${escapeHtml(caption)}</h2>` : `<h2 data-i18n="photography">摄影</h2>`}</div><time datetime="${escapeHtml(work.publishedAt)}" data-format-time>${formatZhDateTime(work.publishedAt)}</time></header>
+  <div class="photo-gallery" data-photo-count="${work.photos.length}">${photos}</div>
+</article>`;
+  }).join('\n');
+  return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-archive-head"><span class="eyebrow">${String(totalPhotos).padStart(3, '0')} / PHOTOS</span></div><div class="photo-work-list">${workCards}</div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>${photoViewerDialog()}`;
+}
+
+function renderHomePhotography(works) {
+  if (!works.length) return { html:emptyPhotos, viewer:'' };
+  const latest = works[0];
+  const caption = latest.caption || '';
+  const previewPhotos = latest.photos.slice(0, 3);
+  const photos = previewPhotos.map((photo, index) => {
+    const source = `./${photo.src}`;
+    const alt = photographySource(photo, latest, index);
+    return `<a class="home-photo-shot" href="${escapeHtml(source)}" data-lightbox data-caption="${escapeHtml(caption)}" data-photo-alt="${escapeHtml(alt)}"><img src="${escapeHtml(source)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"></a>`;
+  }).join('');
+  const title = caption ? `<strong data-user-content>${escapeHtml(caption)}</strong>` : `<strong data-i18n="photography">摄影</strong>`;
+  return {
+    html:`<article class="home-photo-card"><div class="home-photo-grid" data-photo-count="${previewPhotos.length}">${photos}</div><div class="home-photo-foot"><div>${title}<time datetime="${escapeHtml(latest.publishedAt)}" data-format-time>${formatZhDateTime(latest.publishedAt)}</time></div><a class="text-link" href="photography/index.html#photo-${escapeHtml(latest.id)}" data-i18n="viewAll">查看全部 ↗</a></div></article>`,
+    viewer:photoViewerDialog()
+  };
+}
 
 export async function build(options = {}) {
   const now = options.now ? new Date(options.now) : new Date();
@@ -498,6 +539,13 @@ export async function build(options = {}) {
     allIds.add(entry.id);
   }
   const feed = buildFeed({ moments, outputs, now });
+  // Photography pages are an archive, not a seven-day feed: every photo work
+  // uploaded through Moments → Photography stays visible there until deleted.
+  const photographyWorks = moments
+    .filter(moment => moment.kind === 'photography')
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.id.localeCompare(a.id));
+  const photographyPhotoCount = photographyWorks.reduce((count, work) => count + work.photos.length, 0);
+  const homePhotography = renderHomePhotography(photographyWorks);
   // Only registered output records count toward the chart. Nothing posted to Moments does.
   const activityOutputs = outputs.filter(output => timeline.isVisibleAt(output.publishedAt, now)).map(output => ({ type: output.type, publishedAt: output.publishedAt }));
   const chartData = timeline.buildChartData(activityOutputs, now);
@@ -509,8 +557,8 @@ export async function build(options = {}) {
   const homeSidebar = `<aside class="home-sidebar" aria-label="站点侧栏" data-i18n-aria="siteSidebar">
   <section class="side-widget"><span class="eyebrow">CHŌKAIYA / INDEX</span><h2 data-i18n="siteOverview">站点概况</h2>
     <div class="stat-row"><span data-i18n="projects">项目</span><strong>${projects.length}</strong></div><div class="stat-track stat-projects"><span style="width:${projects.length ? 100 : 0}%"></span></div>
-    <div class="stat-row"><span data-i18n="blog">博客</span><strong>1</strong></div><div class="stat-track stat-blog"><span style="width:100%"></span></div>
-    <div class="stat-row"><span data-i18n="photography">摄影</span><strong>0</strong></div><div class="stat-track stat-photography"><span style="width:0%"></span></div>
+    <div class="stat-row"><span data-i18n="blog">博客</span><strong>${posts.length}</strong></div><div class="stat-track stat-blog"><span style="width:${posts.length ? 100 : 0}%"></span></div>
+    <div class="stat-row"><span data-i18n="photography">摄影</span><strong>${photographyPhotoCount}</strong></div><div class="stat-track stat-photography"><span style="width:${photographyPhotoCount ? 100 : 0}%"></span></div>
   </section>
   ${renderOutputWidget(chartData)}
   <section class="side-widget"><h2 data-i18n="quickLinks">快捷入口</h2><nav class="side-links" aria-label="快捷入口" data-i18n-aria="quickLinks"><a href="blog/archive/"><span data-i18n="archive">归档</span><span aria-hidden="true">↗</span></a><a href="about/"><span data-i18n="about">关于</span><span aria-hidden="true">↗</span></a></nav></section>
@@ -523,16 +571,16 @@ export async function build(options = {}) {
     <div class="container home-overview"><div class="home-main">
       <section class="home-block home-projects"><div class="section-head"><div><span class="eyebrow">Ō1 / <span data-i18n="projects">项目</span></span><h2 data-i18n="projects">项目</h2></div><a class="text-link" href="projects/" data-i18n="viewAll">查看全部 ↗</a></div><div class="project-grid">${projectCardsHome}</div></section>
       <section class="home-block home-blog"><div class="section-head"><div><span class="eyebrow">Ō2 / <span data-i18n="blog">博客</span></span><h2 data-i18n="latestPosts">最新随笔</h2></div><a class="text-link" href="blog/" data-i18n="viewAll">查看全部 ↗</a></div>${postCardsHome}</section>
-      <section class="home-block home-photography"><div class="section-head"><div><span class="eyebrow">Ō3 / <span data-i18n="photography">摄影</span></span><h2 data-i18n="photography">摄影</h2></div><a class="text-link" href="photography/" data-i18n="viewAll">查看全部 ↗</a></div>${emptyPhotos}</section>
+      <section class="home-block home-photography"><div class="section-head"><div><span class="eyebrow">Ō3 / <span data-i18n="photography">摄影</span></span><h2 data-i18n="photography">摄影</h2></div><a class="text-link" href="photography/" data-i18n="viewAll">查看全部 ↗</a></div>${homePhotography.html}</section>
     </div>${homeSidebar}
-    </div>` },
+    </div>${homePhotography.viewer}` },
     { path:'projects/index.html', depth:1, page:'projects', title:'项目', description:'Chōkaiya 的项目。', content:`<section class="page-head"><div class="container"><span class="eyebrow">Ō1 / PROJECTS</span><h1 data-i18n="projects">项目</h1><p class="lede" data-i18n="projectsIntro">正在制作和维护的作品。</p></div></section><section class="page-content projects-page"><div class="container"><div class="filter-bar" aria-label="项目分类"><span class="filter-label" data-i18n="category">分类</span><button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true" data-i18n="all">全部</button><button class="filter-chip" type="button" data-filter="mobile" aria-pressed="false" data-i18n="mobileApp">移动程序</button></div><div class="project-grid" id="project-grid">${projectCardsList}</div></div></section>` },
     ...projects.map(project => ({ path:`projects/${project.id}/index.html`, depth:2, page:'projects', title:project.name, description:project.preview, content:renderProjectDetail(project) })),
     { path:'blog/index.html', depth:1, page:'blog', title:'博客', description:'Chōkaiya 的随笔。', content:`<section class="page-head"><div class="container"><span class="eyebrow">Ō2 / BLOG</span><h1 data-i18n="blog">博客</h1><p class="lede" data-i18n="blogIntro">文章与随笔，按发布顺序排列。</p></div></section><section class="page-content"><div class="container"><div class="listing-head"><span data-i18n="allPosts">全部文章</span><a class="text-link" href="archive/" data-i18n="archive">归档 ↗</a></div>${postCardsList}</div></section>` },
     { path:'blog/archive/index.html', depth:2, page:'blog', title:'归档', description:'Chōkaiya 的文章归档。', content:`<section class="page-head"><div class="container"><div class="breadcrumb"><a href="../../" data-i18n="home">首页</a><span>/</span><a href="../" data-i18n="blog">博客</a><span>/</span><span data-i18n="archive">归档</span></div><span class="eyebrow">ARCHIVE</span><h1 data-i18n="archive">归档</h1></div></section><section class="page-content"><div class="container">${renderBlogArchive(posts)}</div></section>` },
     ...posts.map(post => ({ path:`blog/${post.slug}/index.html`, depth:2, page:'blog', title:post.title, description:post.summary, content:renderBlogArticle(post) })),
     { path:'moments/index.html', depth:1, page:'moments', title:'动态', description:'Chōkai 最近七天的个人动态与博客、项目、摄影产出。', content:momentsPage(feed, now) },
-    { path:'photography/index.html', depth:1, page:'photography', title:'摄影', description:'Chōkaiya 的摄影作品。', content:`<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按拍摄年月整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-stage"><span class="eyebrow">000 / PHOTOS</span><div><h2 data-i18n="noPhotosTitle">摄影作品尚未公开</h2><p data-i18n="noPhotos">照片会在完成水印和隐私检查后展示。</p></div></div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>` },
+    { path:'photography/index.html', depth:1, page:'photography', title:'摄影', description:'Chōkaiya 的摄影作品。', content:renderPhotographyPage(photographyWorks) },
     {
       path: 'about/index.html',
       depth: 1,
@@ -577,16 +625,27 @@ export async function build(options = {}) {
     searchRecords.push({ type:'blog', title:post.title, url:`blog/${post.slug}/index.html`, excerpt:post.summary, text:renderMarkdown(post.markdown).plainText });
   }
   for (const item of feed) {
-    if (item.type !== 'status' && item.type !== 'photography') continue;
-    const excerpt = (item.type === 'photography' ? [item.caption, ...item.photos.map(photo => photo.alt)].filter(Boolean).join(' ') : item.text).replace(/\s+/g, ' ').trim();
-    const titleText = excerpt || '上传了新摄影';
+    if (item.type !== 'status') continue;
+    const excerpt = item.text.replace(/\s+/g, ' ').trim();
+    const titleText = excerpt || '动态';
     searchRecords.push({
       type: 'moments',
       title: titleText.length > 34 ? titleText.slice(0, 34) + '…' : titleText,
       url: `moments/index.html#moment-${item.id}`,
       excerpt: excerpt.length > 140 ? excerpt.slice(0, 140) + '…' : excerpt,
-      text: [item.type === 'photography' ? '上传了新摄影 摄影 照片' : '', excerpt, ...item.photos.map(photo => photo.alt)].join(' '),
+      text: [excerpt, ...item.photos.map(photo => photo.alt)].join(' '),
       expiresAt: timeline.expiresAt(item.publishedAt)
+    });
+  }
+  for (const work of photographyWorks) {
+    const excerpt = [work.caption, ...work.photos.map(photo => photo.alt)].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    const titleText = excerpt || '上传了新摄影';
+    searchRecords.push({
+      type: 'photography',
+      title: titleText.length > 34 ? titleText.slice(0, 34) + '…' : titleText,
+      url: `photography/index.html#photo-${work.id}`,
+      excerpt: excerpt.length > 140 ? excerpt.slice(0, 140) + '…' : excerpt,
+      text: ['上传了新摄影 摄影 照片', excerpt, ...work.photos.map(photo => photo.alt)].join(' ')
     });
   }
   await mkdir(join(outDir, 'assets'), { recursive: true });

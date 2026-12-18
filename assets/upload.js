@@ -604,7 +604,7 @@
       main.append(makeElement('strong', 'manage-item-title', shortPreview || '（无文字）'));
       const photoCount = moment.kind === 'photography' ? ` · ${moment.photos.length} 张照片` : (moment.photos.length ? ` · 附图 ${moment.photos.length} 张` : '');
       main.append(makeElement('span', 'manage-item-meta', `${moment.kind === 'photography' ? '摄影动态' : '个人动态'} · ${formatManageDate(moment.publishedAt)}${photoCount}`));
-      row.append(main, manageButton('删除动态', { kind:'moment', id:moment.id }, `删除动态“${shortPreview || moment.id}”${moment.photos.length ? '及其照片文件' : ''}`));
+      row.append(main, manageButton('删除动态', { kind:'moment', id:moment.id }, `删除动态“${shortPreview || moment.id}”${moment.photos.length ? '及其照片文件' : ''}${moment.kind === 'photography' ? '，同时从摄影页和首页摄影区块移除' : ''}`));
       manageMomentsList.append(row);
     }
   }

@@ -26,7 +26,7 @@ node preview.mjs
 - 英文、日文、韩文界面在页脚 © Chōkaiや 同一栏显示对应语言的敬语机翻提示；简体中文界面不显示。
 - 博客内容由 `content/posts.json` 管理：示例文章仍读取原始 `content/posts/文化冲突解决方案.md`，构建时渲染为 HTML，原文未注明日期，归入“未注明日期”，不计入近期产出。上传的新文章会自动加入列表、归档、首页最新随笔和搜索。
 - 关于页包含联系邮箱与留言板。留言由站主在上传页输入纯文本后公开。
-- 摄影正式作品、ToolsBox 正式 APK/源码和友情链接尚待提供，相关位置保持真实空状态。
+- 摄影作品通过上传页「动态 → 摄影」发布后，会同时展示在 **摄影页**（永久作品档案，不受动态七天窗口限制）和首页摄影区块；ToolsBox 正式 APK/源码和友情链接尚待提供。
 
 ## 上传页：`upload/index.html`
 
@@ -54,9 +54,9 @@ node preview.mjs
 ### 动态
 
 - **个人动态**：填写文字，可附带图片（JPG/PNG/GIF/WebP），不要求摄影格式。
-- **摄影**：至少一张照片，显示为“上传了新摄影”并附“查看”大图链接。照片直接属于动态卡片，只保存在 `assets/moments/`，不进入摄影栏目。
+- **摄影**：至少一张照片，显示为“上传了新摄影”并附“查看”大图链接。照片保存在 `assets/moments/`，同时自动进入 **摄影页** 的摄影作品档案和 **首页摄影区块**（首页预览最新一组的前三张照片）。动态页仍只显示最近七天，摄影页则保留全部已上传摄影作品，直到在「删除内容」中删除。
 - 每条动态最多 9 张图，单张不超过 10MB。发布后写入 `content/moments.json` 和 `assets/moments/`，然后打开动态页。
-- **动态的任何内容都不计入折线图**：文字、附带图片、个人动态和“摄影”动态都不计入，包括当前上传页发布的全部内容。
+- **动态的任何内容都不计入折线图**：文字、附带图片、个人动态和“摄影”动态都不计入。摄影动态即使同步展示在摄影栏目，仍不会自动登记为 `outputs.json` 的 `photography` 产出；折线图摄影线只读取独立登记的摄影产出，需手动写入数据文件。
 
 ### 留言板
 
@@ -68,7 +68,7 @@ node preview.mjs
 上传页的 **「删除内容」** 标签会从本地数据读取所有可删除项目。每个删除按钮都会二次确认，成功后自动重新构建、提交并推送到线上，列表立即刷新：
 
 - **博客文章**：可删除任意文章（包括原有示例）。会同时移除 `content/posts.json` 记录、`content/posts/` 下对应 Markdown 文件、`blog/<slug>/` 生成目录、站内搜索记录，以及 URL 指向该文章的 `outputs.blog` 产出记录。删到没有文章时首页/博客列表显示空状态，前一篇自动成为最新。
-- **动态**：列出所有动态（包括已超过七天窗口的），可删除个人动态或摄影动态。会同时删除 `content/moments.json` 记录和该动态的照片文件 `assets/moments/...`，从动态页和搜索中移除。
+- **动态**：列出所有动态（包括已超过七天窗口的），可删除个人动态或摄影动态。会同时删除 `content/moments.json` 记录和该动态的照片文件 `assets/moments/...`，从动态页和搜索中移除；摄影动态还会同时从摄影页和首页摄影区块移除。
 - **产出记录**：列出 `content/outputs.json` 中 `blog`、`photography`、`projectUpdates`、`projectReleases` 全部记录。**只删除选中的产出记录**及其动态提示/折线图统计，不删除原始文章、项目页或更新日志。
 - **项目部分内容**：选择项目后，可删除单张截图（同步删除 `assets/projects/<项目 id>/` 的图片文件）或单条更新日志（从项目页移除）。删除更新日志时，如果存在 id 为 `project-<项目 id>-<日志 id>` 的自动生成产出记录，会同步删除该条项目更新/版本发布提示。项目本身、预览文字和其他内容保留。不会删除整个项目。
 - 删除接口为 `POST /api/delete`（`kind`: `post` / `moment` / `output` / `project-screenshot` / `project-changelog`），列表接口为 `GET /api/manage-info`；服务端会检查文件路径只能位于对应内容目录内。Git 历史中仍可找回已删除内容。
@@ -93,7 +93,7 @@ node preview.mjs
 
 - `blog`：文章产出，动态链接文字为文章标题。上传页发布博客时会自动追加；旧数据也可手动登记。
 - `projectUpdates` / `projectReleases`：普通项目更新和版本发布。上传页发布项目时会自动追加，不需要手动复制。
-- `photography`：单独的“摄影产出”登记，不会读取 `content/moments.json` 里的摄影动态。
+- `photography`：单独的“摄影产出”登记，用于折线图摄影线与“上传了新摄影”产出提示，不会由 `content/moments.json` 里的摄影动态自动生成。摄影页/首页的摄影作品展示则读取 `moments.json` 中 `kind: "photography"` 的全部作品，两套数据用途不同。
 
 示例格式：
 
@@ -110,7 +110,7 @@ node preview.mjs
 }
 ```
 
-`id` 必须唯一，`publishedAt` 用带时区的 ISO 时间，`url` 用站内相对路径。项目上传页和博客上传页会全自动写对应项目/博客产出记录；独立摄影产出仍需手动登记。当前实际状态：ToolsBox 已有 **6 张上传截图**和 **1 条普通项目更新产出**（无更新日志、无版本发布），所以动态中会出现“ToolsBox有新的更新”，折线图当天项目计数为 1；博客、独立摄影产出、个人动态和留言目前为空。动态条目会生成提示，但动态本身绝不作为图表数据；不要把动态内容手动写进 `outputs.json`。
+`id` 必须唯一，`publishedAt` 用带时区的 ISO 时间，`url` 用站内相对路径。项目上传页和博客上传页会全自动写对应项目/博客产出记录；独立摄影产出仍需手动登记。当前实际状态：ToolsBox 已有 **6 张上传截图**和 **1 条普通项目更新产出**（无更新日志、无版本发布）；另有 **1 组摄影动态**（标题“北京 • 地坛&角楼”，4 张照片，2026-12-18 发布），所以动态会出现“ToolsBox有新的更新”和“上传了新摄影”，摄影页显示这4张照片，首页摄影区块预览其中3张；侧栏摄影统计为4。折线图当天项目计数为 1，摄影曲线为 0（未登记独立摄影产出）；博客产出、个人动态和留言目前为空。动态条目会生成提示，但动态本身绝不作为图表数据；不要把动态内容手动写进 `outputs.json`。
 
 ## 七天规则
 
@@ -129,7 +129,7 @@ node blog-content.test.mjs
 node render-markdown.test.mjs
 ```
 
-数据文件：`content/posts.json`（博客标题、摘要、日期、Markdown 文件路径，正文在 `content/posts/`）、`content/moments.json`（动态）、`content/projects.json`（项目、截图列表、Markdown 日志）、`content/outputs.json`（博客/项目/独立摄影产出登记）、`content/guestbook.json`（纯文本留言）。`timeline-core.test.mjs` 验证七天边界、动态内容不计入折线图、产出链接文案与页脚机翻提示；`upload-content.test.mjs` 用临时目录验证项目数据、截图 20 张上限、Markdown 更新日志渲染、纯文本预览与转义留言；`blog-content.test.mjs` 验证博客规范化、自动摘要、列表/首页/归档排序、Markdown 文章渲染、HTML 转义与搜索索引。
+数据文件：`content/posts.json`（博客标题、摘要、日期、Markdown 文件路径，正文在 `content/posts/`）、`content/moments.json`（动态；其中 `kind: "photography"` 同时作为摄影页作品来源）、`content/projects.json`（项目、截图列表、Markdown 日志）、`content/outputs.json`（博客/项目/独立摄影产出登记）、`content/guestbook.json`（纯文本留言）。`timeline-core.test.mjs` 验证七天边界、摄影动态进入摄影页/首页与摄影搜索但不计折线图、产出链接文案与页脚机翻提示；`upload-content.test.mjs` 用临时目录验证项目数据、截图 20 张上限、Markdown 更新日志渲染、纯文本预览与转义留言；`blog-content.test.mjs` 验证博客规范化、自动摘要、列表/首页/归档排序、Markdown 文章渲染、HTML 转义与搜索索引。
 
 ## 公开发布前的上传页保护（尚未实现）
 

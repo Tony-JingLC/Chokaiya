@@ -83,7 +83,8 @@ assert.equal(nextDay.series.blog[0], 0);
 assert.equal(timeline.isVisibleAt('2026-12-12T09:00:00+08:00', '2026-12-19T00:00:00+08:00'), false);
 
 // Integration build with fixture content in a temporary directory:
-// output notices are synced to Moments, but moment photos never enter the photography page.
+// photography-typed Moments also build the permanent photography archive and homepage preview,
+// while their feed cards still obey the seven-day Moments window and never count toward the chart.
 const tempDir = await mkdtemp(join(tmpdir(), 'chokaiya-moments-test-'));
 try {
   await build({ now, outDir: tempDir, data: { moments: rawMoments, outputs: rawOutputs }, quiet: true });
@@ -98,8 +99,20 @@ try {
   assert.match(momentsHtml, /ToolsBox有新的更新/);
   assert.match(momentsHtml, /ToolsBox发布了新的版本/);
   assert.doesNotMatch(momentsHtml, /old-photo|assets\/moments\/old\.png/, 'expired content is absent from the built Moments page');
-  assert.match(photographyHtml, /摄影作品尚未公开/);
-  assert.doesNotMatch(photographyHtml, /photo-1-01\.png|冬日的窗边/, 'moment photography is not published in the photography column');
+  assert.match(photographyHtml, /id="photo-photo-1"/, 'current photography Moment appears as an anchored work in the photography archive');
+  assert.match(photographyHtml, /冬日的窗边/);
+  assert.match(photographyHtml, /assets\/moments\/photo-1-01\.png/);
+  assert.match(photographyHtml, /data-lightbox/);
+  assert.match(photographyHtml, /id="photo-viewer"/, 'photography archive includes the shared lightbox viewer');
+  assert.match(photographyHtml, /id="photo-old-photo"/, 'older photography works stay in the permanent archive');
+  assert.match(photographyHtml, /assets\/moments\/old\.png/);
+  assert.doesNotMatch(photographyHtml, /摄影作品尚未公开/);
+  assert.match(homeHtml, /class="home-photo-card"/, 'homepage photography block shows the latest uploaded work instead of its empty state');
+  assert.match(homeHtml, /冬日的窗边/);
+  assert.match(homeHtml, /assets\/moments\/photo-1-01\.png/);
+  assert.doesNotMatch(homeHtml, /assets\/moments\/old\.png/, 'homepage only previews the newest photography work');
+  assert.match(homeHtml, /id="photo-viewer"/, 'homepage photography preview can open the lightbox');
+  assert.match(homeHtml, /<span data-i18n="photography">摄影<\/span><strong>2<\/strong>/, 'site overview counts uploaded photography photos');
   for (const key of ['blog', 'projects', 'photography']) {
     assert.match(homeHtml, new RegExp(`data-chart-total="${key}">${chart.totals[key]}<`));
   }
@@ -108,7 +121,13 @@ try {
   assert.match(momentsHtml, /<span class="num">Ō4<\/span><span data-i18n="moments">动态<\/span>/, 'Moments is the fourth navigation item');
   assert.match(momentsHtml, /<span class="num">Ō5<\/span><span data-i18n="photography">摄影<\/span>/);
   assert.match(momentsHtml, /<span class="num">Ō6<\/span><span data-i18n="about">关于<\/span>/);
-  assert.equal((searchData.match(/type":"moments"/g) || []).length, 2, 'only current text and photography moments are indexed');
+  const searchRecords = JSON.parse(searchData.replace(/^window\.CHOKAI_SEARCH=/, '').replace(/;\s*$/, ''));
+  assert.equal(searchRecords.filter(record => record.type === 'moments').length, 1, 'text Moments keep their seven-day search entries');
+  const photographyRecords = searchRecords.filter(record => record.type === 'photography');
+  assert.equal(photographyRecords.length, 2, 'all photography works are indexed for photography search, including older ones');
+  assert.ok(photographyRecords.every(record => !('expiresAt' in record)), 'photography archive search entries do not expire with Moments');
+  assert.ok(photographyRecords.some(record => record.url === 'photography/index.html#photo-photo-1'));
+  assert.ok(photographyRecords.some(record => record.url === 'photography/index.html#photo-old-photo'));
   assert.match(activityData, /"type":"photography-output"/);
   assert.doesNotMatch(activityData, /"type":"photography"/, 'photography Moments must not be embedded in chart data');
   assert.match(activityData, /"type":"project-release"/);

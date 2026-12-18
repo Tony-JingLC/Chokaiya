@@ -63,7 +63,21 @@ if (!uploadHtml.includes('accept=".md,text/markdown,text/plain"')) errors.push('
 if ((uploadHtml.match(/accept="\.md,text\/markdown,text\/plain"/g) || []).length < 2) errors.push('upload/index.html: blog body must also be a Markdown file input');
 
 const photographyHtml = await readFile('photography/index.html', 'utf8');
-if (photographyHtml.includes('assets/moments/')) errors.push('photography/index.html: moment photography must not be published in the photography column');
+const momentsDocument = JSON.parse((await readFile('content/moments.json', 'utf8')).replace(/^\uFEFF/, ''));
+const photographyMoments = (momentsDocument.moments || []).filter(moment => moment?.kind === 'photography');
+if (photographyMoments.length) {
+  for (const moment of photographyMoments) {
+    if (!photographyHtml.includes(`id="photo-${moment.id}"`)) errors.push(`photography/index.html: missing photography work #photo-${moment.id}`);
+    for (const photo of moment.photos || []) {
+      if (!photographyHtml.includes(photo.src)) errors.push(`photography/index.html: missing uploaded photo ${photo.src}`);
+    }
+  }
+  if (!photographyHtml.includes('id="photo-viewer"')) errors.push('photography/index.html: missing photo lightbox');
+  const homeHtml = await readFile('index.html', 'utf8');
+  if (!homeHtml.includes('class="home-photo-card"') || !homeHtml.includes('assets/moments/')) errors.push('index.html: photography block does not preview uploaded photography');
+} else if (!photographyHtml.includes('data-i18n="noPhotosTitle"')) {
+  errors.push('photography/index.html: empty state missing when no photography has been uploaded');
+}
 
 for (const asset of ['assets/search-data.js', 'assets/activity-data.js', 'assets/timeline-core.js', 'assets/upload.js', 'assets/upload.css']) {
   try { await stat(asset); } catch { errors.push(`missing generated asset ${asset}`); }
