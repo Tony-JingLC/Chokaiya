@@ -1,3 +1,28 @@
 {
-  "moments": []
+  "moments": [
+    {
+      "id": "m-mxt1nso9-6f343e",
+      "kind": "photography",
+      "publishedAt": "2026-12-18T13:48:56.190Z",
+      "caption": "北京 • 地坛&角楼",
+      "photos": [
+        {
+          "src": "assets/moments/m-mxt1nso9-6f343e-01.jpg",
+          "alt": "北京 • 地坛&角楼"
+        },
+        {
+          "src": "assets/moments/m-mxt1nso9-6f343e-02.jpg",
+          "alt": "北京 • 地坛&角楼"
+        },
+        {
+          "src": "assets/moments/m-mxt1nso9-6f343e-03.jpg",
+          "alt": "北京 • 地坛&角楼"
+        },
+        {
+          "src": "assets/moments/m-mxt1nso9-6f343e-04.jpg",
+          "alt": "北京 • 地坛&角楼"
+        }
+      ]
+    }
+  ]
 }
