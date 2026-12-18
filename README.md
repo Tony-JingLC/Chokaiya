@@ -1,6 +1,10 @@
 # Chōkaiya HTML 预览
 
-这是供本地验收的静态个人网站，目前未连接 GitHub，也没有公开部署。
+这是供本地验收的静态个人网站，现已托管在 GitHub Pages：
+
+- 仓库：<https://github.com/Tony-JingLC/MyWebsite>
+- 在线站点：<https://tony-jinglc.github.io/MyWebsite/>
+- 上线提交的只是生成的公开静态文件；`upload/`、`studio/`、`preview.mjs` 和内容源文件不会上传到 Pages 站点。
 
 ## 打开方式
 
@@ -105,4 +109,11 @@ node render-markdown.test.mjs
 
 ## 公开发布前的上传页保护（尚未实现）
 
-现在上传接口只绑定 `127.0.0.1`，并校验 Host/Origin；这只是本机预览保护，不是线上认证。将来部署成公开网站时，不能把静态目录里的 `upload/index.html` 和写入接口原样公开。可选方案与取舍见项目交接文档，需先决定登录方式、内容存放位置（Git 提交还是服务端存储）再实现。
+现在上传接口只绑定 `127.0.0.1`，并校验 Host/Origin；这只是本机预览保护，不是线上认证。GitHub Pages 线上只包含静态页面，**线上不能上传**；本地运行 `preview.mjs` 上传并重建后，提交并推送改动即可重新发布。可选方案与取舍见项目交接文档，需先决定登录方式、内容存放位置（Git 提交还是服务端存储）再实现。
+
+## GitHub Pages 自动发布
+
+- 工作流：`.github/workflows/pages.yml`，推送到 `main` 或手动运行 `workflow_dispatch` 时触发。
+- 流程先运行 `build.mjs`、`verify.mjs` 和全部测试，再把 `index.html`、`projects/`、`blog/`、`moments/`、`photography/`、`about/`、`contact/`、`guestbook/`、`assets/` 复制到 `_site`，移除仅供本地上传的 `upload.js/css`，写入 `.nojekyll` 后作为 Pages artifact 部署。
+- 不进入 `_site` 的文件包括：`upload/`、`studio/`、`preview.mjs`、`build.mjs`、`content/`、测试、文档和 `.github/`。因此线上 `/upload/index.html`、`/preview.mjs`、`/content/posts.json` 等路径返回 404。
+- 仓库已启用 Pages 的 GitHub Actions 部署源并要求 HTTPS。首次推送后工作流已成功完成。
