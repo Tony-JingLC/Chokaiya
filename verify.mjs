@@ -55,7 +55,7 @@ for (const page of projectPages) {
 }
 
 const uploadHtml = await readFile('upload/index.html', 'utf8');
-for (const id of ['publish-online', 'publish-status', 'project-form', 'project-select', 'project-name', 'project-preview', 'project-screenshots', 'project-changelog', 'project-version', 'project-submit', 'project-status', 'blog-form', 'blog-title', 'blog-summary', 'blog-markdown', 'blog-submit', 'blog-status', 'moment-form', 'moment-text', 'moment-photos', 'moment-submit', 'moment-status', 'guestbook-form', 'guestbook-author', 'guestbook-text', 'guestbook-submit', 'guestbook-status']) {
+for (const id of ['publish-online', 'publish-status', 'tab-manage', 'panel-manage', 'manage-refresh', 'manage-status', 'manage-loading', 'manage-content', 'manage-posts-list', 'manage-moments-list', 'manage-outputs-list', 'manage-project-select', 'manage-project-screenshots', 'manage-project-changelog', 'project-form', 'project-select', 'project-name', 'project-preview', 'project-screenshots', 'project-changelog', 'project-version', 'project-submit', 'project-status', 'blog-form', 'blog-title', 'blog-summary', 'blog-markdown', 'blog-submit', 'blog-status', 'moment-form', 'moment-text', 'moment-photos', 'moment-submit', 'moment-status', 'guestbook-form', 'guestbook-author', 'guestbook-text', 'guestbook-submit', 'guestbook-status']) {
   if (!uploadHtml.includes(`id="${id}"`)) errors.push(`upload/index.html: missing #${id}`);
 }
 if (!uploadHtml.includes('accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple')) errors.push('upload/index.html: screenshot input must accept only JPG/PNG files');

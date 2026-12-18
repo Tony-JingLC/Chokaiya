@@ -35,6 +35,7 @@
       <button type="button" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" data-tab="blog">博客</button>
       <button type="button" role="tab" id="tab-moment" aria-controls="panel-moment" aria-selected="false" data-tab="moment">动态</button>
       <button type="button" role="tab" id="tab-guestbook" aria-controls="panel-guestbook" aria-selected="false" data-tab="guestbook">留言板</button>
+      <button type="button" role="tab" id="tab-manage" aria-controls="panel-manage" aria-selected="false" data-tab="manage">删除内容</button>
     </div>
 
     <section class="upload-panel" id="panel-project" role="tabpanel" aria-labelledby="tab-project" data-panel="project">
@@ -156,6 +157,44 @@
         </div>
         <p class="guestbook-success" id="guestbook-success" hidden>已发布到留言板。<a class="text-link" href="../about/index.html#guestbook">查看留言板 ↗</a></p>
       </form>
+    </section>
+
+    <section class="upload-panel" id="panel-manage" role="tabpanel" aria-labelledby="tab-manage" data-panel="manage" hidden>
+      <div class="manage-heading">
+        <div>
+          <h2>删除内容</h2>
+          <p class="panel-hint">可以删除博客文章、动态、产出记录，以及项目里的单张截图或单条更新日志。删除会立即更新本地内容并自动发布到线上；本地 Git 历史中仍可找回。</p>
+        </div>
+        <button class="button secondary manage-refresh" id="manage-refresh" type="button">刷新列表</button>
+      </div>
+      <p class="upload-status manage-status" id="manage-status" role="status" aria-live="polite"></p>
+      <div class="manage-loading" id="manage-loading">正在读取可以删除的内容…</div>
+      <div id="manage-content" hidden>
+        <section class="manage-section" aria-labelledby="manage-posts-title">
+          <div class="manage-section-head"><h3 id="manage-posts-title">博客文章</h3><span class="manage-count" id="manage-posts-count"></span></div>
+          <p class="manage-note">删除文章会同时移除 Markdown 正文、生成的文章页面、搜索记录，以及链接到该文章的博客产出提示和折线图计数。</p>
+          <div class="manage-list" id="manage-posts-list"></div>
+        </section>
+        <section class="manage-section" aria-labelledby="manage-moments-title">
+          <div class="manage-section-head"><h3 id="manage-moments-title">动态</h3><span class="manage-count" id="manage-moments-count"></span></div>
+          <p class="manage-note">删除动态会同时移除这条动态及其照片文件，从动态页和搜索中消失。这里会列出所有动态，包括已经超过七天窗口的条目。</p>
+          <div class="manage-list" id="manage-moments-list"></div>
+        </section>
+        <section class="manage-section" aria-labelledby="manage-outputs-title">
+          <div class="manage-section-head"><h3 id="manage-outputs-title">产出记录</h3><span class="manage-count" id="manage-outputs-count"></span></div>
+          <p class="manage-note">删除产出<strong>只移除这条产出记录</strong>（动态提示和折线图统计），不会删除原始文章、项目页面或独立内容。项目自动生成的动态提示也可以在这里单独删除。</p>
+          <div class="manage-list" id="manage-outputs-list"></div>
+        </section>
+        <section class="manage-section" aria-labelledby="manage-project-title">
+          <div class="manage-section-head"><h3 id="manage-project-title">项目内容</h3></div>
+          <p class="manage-note">只能删除单个截图或单条更新日志，不会删除整个项目。删除更新日志时，如果它对应自动生成的产出记录，也会一并移除该提示；删除截图不会改变独立登记的产出记录。</p>
+          <div class="manage-project-picker"><label for="manage-project-select">选择要管理的项目</label><select id="manage-project-select"></select></div>
+          <h4 class="manage-subtitle">项目截图</h4>
+          <div class="manage-shot-grid" id="manage-project-screenshots"></div>
+          <h4 class="manage-subtitle">更新日志</h4>
+          <div class="manage-log-list" id="manage-project-changelog"></div>
+        </section>
+      </div>
     </section>
 
     <p class="upload-footnote">这里的上传接口只绑定在本机 <code>127.0.0.1</code>，用于本地预览与验收，不是公开后台。项目截图和动态照片原样保存，目前不做压缩或水印；图片与 Markdown 以外格式的文件会被拒绝。</p>

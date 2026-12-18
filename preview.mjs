@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { extname, join, resolve, sep } from 'node:path';
 import { build, derivePostSummary } from './build.mjs';
@@ -351,6 +351,177 @@ async function handlePublishSite(request, response) {
   json(response, result.ok ? 200 : 502, result);
 }
 
+function resolveInside(relativePath, parentDirectory) {
+  if (typeof relativePath !== 'string' || !relativePath) throw new UploadError('要删除的文件路径无效');
+  const parent = resolve(base, parentDirectory);
+  const target = resolve(base, relativePath);
+  if (target === parent || !target.startsWith(parent + sep)) throw new UploadError('要删除的文件路径不在允许的目录中');
+  return target;
+}
+
+function markdownExcerpt(markdown) {
+  return String(markdown || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[#>*_`~|\-\[\]()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 110);
+}
+
+async function handleManageInfo(request, response) {
+  if (!isLoopbackHost(request.headers.host)) return json(response, 403, { ok:false, error:'仅本机预览可用' });
+  const [postsDoc, momentsDoc, projectsDoc, outputsDoc] = await Promise.all([
+    readContentJson('content/posts.json', 'posts', '博客文章'),
+    readContentJson('content/moments.json', 'moments', '动态'),
+    readContentJson('content/projects.json', 'projects', '项目'),
+    readContentJson('content/outputs.json', 'blog', '产出')
+  ]);
+  for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+  const outputs = [];
+  for (const category of ['blog', 'photography', 'projectUpdates', 'projectReleases']) {
+    for (const raw of outputsDoc[category]) {
+      if (!raw || typeof raw !== 'object') continue;
+      outputs.push({
+        category,
+        id: String(raw.id || ''),
+        title: String(raw.title || raw.project || ''),
+        version: String(raw.version || ''),
+        publishedAt: raw.publishedAt || null,
+        url: String(raw.url || '')
+      });
+    }
+  }
+  json(response, 200, {
+    ok:true,
+    posts: postsDoc.posts.map(post => ({
+      slug: String(post?.slug || ''),
+      title: String(post?.title || ''),
+      publishedAt: post?.publishedAt || null,
+      original: Boolean(post?.original)
+    })),
+    moments: momentsDoc.moments.map(moment => ({
+      id: String(moment?.id || ''),
+      kind: moment?.kind === 'photography' ? 'photography' : 'status',
+      publishedAt: moment?.publishedAt || null,
+      text: typeof moment?.text === 'string' ? moment.text : '',
+      caption: typeof moment?.caption === 'string' ? moment.caption : '',
+      photos: Array.isArray(moment?.photos) ? moment.photos.map(photo => ({ src:String(photo?.src || ''), alt:String(photo?.alt || '') })) : []
+    })),
+    outputs,
+    projects: projectsDoc.projects.map(project => ({
+      id: String(project?.id || ''),
+      name: String(project?.name || ''),
+      screenshots: Array.isArray(project?.screenshots) ? project.screenshots.map(shot => ({ src:String(shot?.src || ''), alt:String(shot?.alt || '') })) : [],
+      changelog: Array.isArray(project?.changelog) ? project.changelog.map(entry => ({
+        id: String(entry?.id || ''),
+        publishedAt: entry?.publishedAt || null,
+        version: typeof entry?.version === 'string' ? entry.version : '',
+        preview: markdownExcerpt(entry?.markdown)
+      })) : []
+    }))
+  });
+}
+
+async function handleDeleteContent(request, response) {
+  if (!verifyLocalJsonRequest(request, response, '删除请求')) return;
+  const body = await readJsonBody(request);
+  const kind = body && typeof body.kind === 'string' ? body.kind : '';
+  if (!['post', 'moment', 'output', 'project-screenshot', 'project-changelog'].includes(kind)) throw new UploadError('删除类型无效');
+  const result = await enqueue(async () => {
+    if (kind === 'post') {
+      const slug = String(body.slug || '');
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(slug) || slug === 'archive') throw new UploadError('文章标识无效');
+      const postsDoc = await readContentJson('content/posts.json', 'posts', '博客文章');
+      const index = postsDoc.posts.findIndex(post => post && post.slug === slug);
+      if (index < 0) throw new UploadError('找不到要删除的文章，可能已经被删除', 404);
+      const [removed] = postsDoc.posts.splice(index, 1);
+      if (typeof removed.file === 'string') {
+        const markdownFile = resolveInside(removed.file, 'content/posts');
+        await rm(markdownFile, { force:true });
+      }
+      const generatedDirectory = resolveInside(`blog/${slug}`, 'blog');
+      await rm(generatedDirectory, { recursive:true, force:true });
+      await writeContentJson('content/posts.json', postsDoc);
+      const outputsDoc = await readContentJson('content/outputs.json', 'blog', '产出');
+      for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+      outputsDoc.blog = outputsDoc.blog.filter(entry => !String(entry?.url || '').startsWith(`blog/${slug}/`));
+      await writeContentJson('content/outputs.json', outputsDoc);
+      await build();
+      return { deleted:{ kind, slug, title:String(removed.title || slug) } };
+    }
+
+    if (kind === 'moment') {
+      const id = String(body.id || '');
+      if (!id) throw new UploadError('动态 id 无效');
+      const momentsDoc = await readContentJson('content/moments.json', 'moments', '动态');
+      const index = momentsDoc.moments.findIndex(moment => moment && moment.id === id);
+      if (index < 0) throw new UploadError('找不到要删除的动态，可能已经被删除', 404);
+      const [removed] = momentsDoc.moments.splice(index, 1);
+      for (const photo of Array.isArray(removed.photos) ? removed.photos : []) {
+        if (!photo || typeof photo.src !== 'string') continue;
+        const photoFile = resolveInside(photo.src, 'assets/moments');
+        await rm(photoFile, { force:true });
+      }
+      await writeContentJson('content/moments.json', momentsDoc);
+      await build();
+      return { deleted:{ kind, id, preview:String(removed.kind === 'photography' ? removed.caption || '摄影动态' : removed.text || '动态') } };
+    }
+
+    if (kind === 'output') {
+      const category = String(body.category || '');
+      if (!['blog', 'photography', 'projectUpdates', 'projectReleases'].includes(category)) throw new UploadError('产出类别无效');
+      const id = String(body.id || '');
+      if (!id) throw new UploadError('产出记录 id 无效');
+      const outputsDoc = await readContentJson('content/outputs.json', 'blog', '产出');
+      for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+      const index = outputsDoc[category].findIndex(entry => entry && entry.id === id);
+      if (index < 0) throw new UploadError('找不到要删除的产出记录，可能已经被删除', 404);
+      const [removed] = outputsDoc[category].splice(index, 1);
+      await writeContentJson('content/outputs.json', outputsDoc);
+      await build();
+      return { deleted:{ kind, category, id, title:String(removed.title || removed.project || '') } };
+    }
+
+    const projectId = String(body.projectId || '');
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(projectId)) throw new UploadError('项目标识无效');
+    const projectsDoc = await readContentJson('content/projects.json', 'projects', '项目');
+    const project = projectsDoc.projects.find(item => item && item.id === projectId);
+    if (!project) throw new UploadError('找不到要修改的项目，可能已经被删除', 404);
+
+    if (kind === 'project-screenshot') {
+      const src = String(body.src || '');
+      project.screenshots = Array.isArray(project.screenshots) ? project.screenshots : [];
+      const index = project.screenshots.findIndex(shot => shot && shot.src === src);
+      if (index < 0) throw new UploadError('找不到要删除的项目截图，可能已经被删除', 404);
+      const [removed] = project.screenshots.splice(index, 1);
+      const screenshotFile = resolveInside(removed.src, `assets/projects/${projectId}`);
+      await rm(screenshotFile, { force:true });
+      project.updatedAt = new Date().toISOString();
+      await writeContentJson('content/projects.json', projectsDoc);
+      await build();
+      return { deleted:{ kind, projectId, projectName:String(project.name || projectId), src:removed.src } };
+    }
+
+    const entryId = String(body.entryId || '');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entryId)) throw new UploadError('更新日志 id 无效');
+    project.changelog = Array.isArray(project.changelog) ? project.changelog : [];
+    const index = project.changelog.findIndex(entry => entry && entry.id === entryId);
+    if (index < 0) throw new UploadError('找不到要删除的更新日志，可能已经被删除', 404);
+    const [removed] = project.changelog.splice(index, 1);
+    project.updatedAt = new Date().toISOString();
+    await writeContentJson('content/projects.json', projectsDoc);
+    const outputsDoc = await readContentJson('content/outputs.json', 'blog', '产出');
+    for (const key of ['blog', 'photography', 'projectUpdates', 'projectReleases']) requireArray(outputsDoc, key, 'content/outputs.json');
+    const outputId = `project-${projectId}-${entryId}`;
+    outputsDoc.projectUpdates = outputsDoc.projectUpdates.filter(entry => entry?.id !== outputId);
+    outputsDoc.projectReleases = outputsDoc.projectReleases.filter(entry => entry?.id !== outputId);
+    await writeContentJson('content/outputs.json', outputsDoc);
+    await build();
+    return { deleted:{ kind, projectId, projectName:String(project.name || projectId), entryId, version:String(removed.version || '') } };
+  });
+  json(response, 200, { ok:true, ...result });
+}
+
 async function handleRequest(request, response) {
   try {
     const url = new URL(request.url, `http://localhost:${port}`);
@@ -360,10 +531,12 @@ async function handleRequest(request, response) {
       if (url.pathname === '/api/blog') return await handlePublishBlog(request, response);
       if (url.pathname === '/api/guestbook') return await handlePublishGuestbook(request, response);
       if (url.pathname === '/api/publish') return await handlePublishSite(request, response);
+      if (url.pathname === '/api/delete') return await handleDeleteContent(request, response);
       return json(response, 404, { ok:false, error:'Not found' });
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(response, 405, { ok:false, error:'Method not allowed' });
     if (url.pathname === '/api/upload-info') return await handleUploadInfo(request, response);
+    if (url.pathname === '/api/manage-info') return await handleManageInfo(request, response);
     let file = resolve(base, '.' + decodeURIComponent(url.pathname));
     if (file !== base && !file.startsWith(base + sep)) throw new Error('Invalid path');
     if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');

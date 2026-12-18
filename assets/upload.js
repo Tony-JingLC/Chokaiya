@@ -533,6 +533,219 @@
     }
   });
 
+  // ---------- Delete / manage content ----------
+  const manageRefresh = $('manage-refresh');
+  const manageStatus = $('manage-status');
+  const manageLoading = $('manage-loading');
+  const manageContent = $('manage-content');
+  const manageProjectSelect = $('manage-project-select');
+  const managePostsList = $('manage-posts-list');
+  const manageMomentsList = $('manage-moments-list');
+  const manageOutputsList = $('manage-outputs-list');
+  const manageShots = $('manage-project-screenshots');
+  const manageChangelog = $('manage-project-changelog');
+  const manageCategoryLabels = { blog:'博客产出', photography:'摄影产出', projectUpdates:'项目更新', projectReleases:'项目版本发布' };
+  let manageData = null;
+  let manageBusy = false;
+
+  function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function formatManageDate(value) {
+    if (!value) return '未注明日期';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    try {
+      return date.toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false });
+    } catch { return date.toLocaleString(); }
+  }
+
+  function manageButton(label, payload, description) {
+    const button = makeElement('button', 'manage-delete', label);
+    button.type = 'button';
+    button.addEventListener('click', () => { deleteContent(payload, description); });
+    return button;
+  }
+
+  function emptyManage(container, text) {
+    container.replaceChildren(makeElement('div', 'manage-empty', text));
+  }
+
+  function renderManagePosts() {
+    const posts = manageData.posts || [];
+    $('manage-posts-count').textContent = `${posts.length} 篇`;
+    managePostsList.replaceChildren();
+    if (!posts.length) { emptyManage(managePostsList, '还没有博客文章。'); return; }
+    for (const post of posts) {
+      const row = makeElement('div', 'manage-item');
+      const main = makeElement('div', 'manage-item-main');
+      main.append(makeElement('strong', 'manage-item-title', post.title || post.slug));
+      main.append(makeElement('span', 'manage-item-meta', `${post.original ? '原示例文章' : '上传文章'} · ${formatManageDate(post.publishedAt)} · /blog/${post.slug}/`));
+      row.append(main, manageButton('删除文章', { kind:'post', slug:post.slug }, `删除文章《${post.title || post.slug}》`));
+      managePostsList.append(row);
+    }
+  }
+
+  function renderManageMoments() {
+    const moments = manageData.moments || [];
+    $('manage-moments-count').textContent = `${moments.length} 条`;
+    manageMomentsList.replaceChildren();
+    if (!moments.length) { emptyManage(manageMomentsList, '还没有动态。'); return; }
+    for (const moment of moments) {
+      const rawPreview = moment.kind === 'photography' ? (moment.caption || '摄影动态') : (moment.text || '动态');
+      const preview = rawPreview.replace(/\s+/g, ' ').trim();
+      const shortPreview = preview.length > 48 ? preview.slice(0, 48) + '…' : preview;
+      const row = makeElement('div', 'manage-item');
+      const main = makeElement('div', 'manage-item-main');
+      main.append(makeElement('strong', 'manage-item-title', shortPreview || '（无文字）'));
+      const photoCount = moment.kind === 'photography' ? ` · ${moment.photos.length} 张照片` : (moment.photos.length ? ` · 附图 ${moment.photos.length} 张` : '');
+      main.append(makeElement('span', 'manage-item-meta', `${moment.kind === 'photography' ? '摄影动态' : '个人动态'} · ${formatManageDate(moment.publishedAt)}${photoCount}`));
+      row.append(main, manageButton('删除动态', { kind:'moment', id:moment.id }, `删除动态“${shortPreview || moment.id}”${moment.photos.length ? '及其照片文件' : ''}`));
+      manageMomentsList.append(row);
+    }
+  }
+
+  function renderManageOutputs() {
+    const outputs = manageData.outputs || [];
+    $('manage-outputs-count').textContent = `${outputs.length} 条`;
+    manageOutputsList.replaceChildren();
+    if (!outputs.length) { emptyManage(manageOutputsList, '还没有产出记录。'); return; }
+    for (const output of outputs) {
+      const label = manageCategoryLabels[output.category] || output.category;
+      const row = makeElement('div', 'manage-item');
+      const main = makeElement('div', 'manage-item-main');
+      const title = `${output.title || '（无标题）'}${output.version ? ` · v${output.version.replace(/^v/i, '')}` : ''}`;
+      main.append(makeElement('strong', 'manage-item-title', title));
+      main.append(makeElement('span', 'manage-item-meta', `${label} · ${formatManageDate(output.publishedAt)} · ${output.url || output.id}`));
+      row.append(main, manageButton('删除产出', { kind:'output', category:output.category, id:output.id }, `删除产出记录“${title}”（不删除原始文章或项目内容）`));
+      manageOutputsList.append(row);
+    }
+  }
+
+  function renderManageProjectDetails() {
+    const project = manageProjectSelect.value ? (manageData.projects || []).find(item => item.id === manageProjectSelect.value) : null;
+    manageShots.replaceChildren();
+    manageChangelog.replaceChildren();
+    if (!project) {
+      emptyManage(manageShots, '还没有项目。');
+      emptyManage(manageChangelog, '还没有项目。');
+      return;
+    }
+    if (!project.screenshots.length) emptyManage(manageShots, '这个项目暂无截图。');
+    for (const shot of project.screenshots) {
+      const card = makeElement('div', 'manage-shot');
+      const image = document.createElement('img');
+      image.src = '../' + shot.src;
+      image.alt = shot.alt || '';
+      image.loading = 'lazy';
+      const foot = makeElement('div', 'manage-shot-foot');
+      const fileName = shot.src.split('/').pop() || '截图';
+      const name = makeElement('span', '', fileName.length > 20 ? fileName.slice(0, 18) + '…' : fileName);
+      name.title = shot.alt || fileName;
+      foot.append(name, manageButton('删除', { kind:'project-screenshot', projectId:project.id, src:shot.src }, `删除项目“${project.name}”的这张截图`));
+      card.append(image, foot);
+      manageShots.append(card);
+    }
+    if (!project.changelog.length) emptyManage(manageChangelog, '这个项目暂无更新日志。');
+    for (const entry of project.changelog) {
+      const row = makeElement('div', 'manage-log');
+      const main = makeElement('div', 'manage-item-main');
+      const title = entry.preview || '更新日志';
+      main.append(makeElement('strong', 'manage-item-title', title));
+      const meta = makeElement('span', 'manage-item-meta');
+      if (entry.version) meta.append(makeElement('span', 'manage-tag', `v${entry.version.replace(/^v/i, '')}`));
+      meta.append(document.createTextNode(formatManageDate(entry.publishedAt)));
+      main.append(meta);
+      row.append(main, manageButton('删除日志', { kind:'project-changelog', projectId:project.id, entryId:entry.id }, `删除项目“${project.name}”的这条更新日志${entry.version ? `（v${entry.version}）` : ''}；对应的自动产出提示也会一并移除`));
+      manageChangelog.append(row);
+    }
+  }
+
+  function renderManageProjectPicker() {
+    const previous = manageProjectSelect.value;
+    manageProjectSelect.replaceChildren();
+    const projects = manageData.projects || [];
+    if (!projects.length) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = '还没有项目';
+      manageProjectSelect.append(option);
+      manageProjectSelect.disabled = true;
+      renderManageProjectDetails();
+      return;
+    }
+    manageProjectSelect.disabled = false;
+    for (const project of projects) {
+      const option = document.createElement('option');
+      option.value = project.id;
+      option.textContent = `${project.name}（截图 ${project.screenshots.length} 张，日志 ${project.changelog.length} 条）`;
+      manageProjectSelect.append(option);
+    }
+    if (projects.some(project => project.id === previous)) manageProjectSelect.value = previous;
+    renderManageProjectDetails();
+  }
+
+  function renderManageData() {
+    renderManagePosts();
+    renderManageMoments();
+    renderManageOutputs();
+    renderManageProjectPicker();
+  }
+
+  async function loadManageData() {
+    manageRefresh.disabled = true;
+    manageLoading.hidden = false;
+    manageLoading.textContent = '正在读取可以删除的内容…';
+    manageContent.hidden = true;
+    try {
+      let response;
+      try { response = await fetch('../api/manage-info', { cache:'no-store' }); }
+      catch { throw new Error('无法连接本地更新服务，请重新双击桌面的“更新网站内容”。'); }
+      let result = null;
+      try { result = await response.json(); } catch {}
+      if (!response.ok || !result || !result.ok) throw new Error((result && result.error) || `读取失败（HTTP ${response.status}）`);
+      manageData = result;
+      renderManageData();
+      manageLoading.hidden = true;
+      manageContent.hidden = false;
+    } catch (error) {
+      manageLoading.hidden = false;
+      manageLoading.textContent = `读取失败：${error.message}`;
+    } finally {
+      manageRefresh.disabled = false;
+    }
+  }
+
+  async function deleteContent(payload, description) {
+    if (manageBusy) return;
+    const message = `确定要${description}吗？\n\n删除后会立即更新本地内容并自动发布到线上网站。`;
+    if (!window.confirm(message)) return;
+    manageBusy = true;
+    manageRefresh.disabled = true;
+    document.querySelectorAll('.manage-delete').forEach(button => { button.disabled = true; });
+    setStatus(manageStatus, `正在${description}…`);
+    try {
+      await postJson('../api/delete', payload);
+      await loadManageData();
+      const published = await publishAfterSave(manageStatus, null, `Delete content: ${payload.kind}`);
+      if (published) setStatus(manageStatus, `已完成：${description}，并发布到线上（约半分钟后生效）。`);
+    } catch (error) {
+      setStatus(manageStatus, `${description}失败：${error.message}`, true);
+    } finally {
+      manageBusy = false;
+      manageRefresh.disabled = false;
+      document.querySelectorAll('.manage-delete').forEach(button => { button.disabled = false; });
+    }
+  }
+
+  manageRefresh.addEventListener('click', () => { if (!manageBusy) loadManageData(); });
+  manageProjectSelect.addEventListener('change', renderManageProjectDetails);
+  $('tab-manage').addEventListener('click', () => { loadManageData(); });
+
   window.addEventListener('pagehide', () => {
     [...projectShotUrls, ...momentUrls].forEach(url => URL.revokeObjectURL(url));
   });

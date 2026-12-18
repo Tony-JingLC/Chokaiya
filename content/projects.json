@@ -11,10 +11,35 @@
       "platform": "Android",
       "categoryKey": "mobileApp",
       "tag": "Android",
-      "screenshots": [],
+      "screenshots": [
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-01.jpg",
+          "alt": "ToolsBox 截图 1"
+        },
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-02.jpg",
+          "alt": "ToolsBox 截图 2"
+        },
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-03.jpg",
+          "alt": "ToolsBox 截图 3"
+        },
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-04.jpg",
+          "alt": "ToolsBox 截图 4"
+        },
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-05.jpg",
+          "alt": "ToolsBox 截图 5"
+        },
+        {
+          "src": "assets/projects/toolsbox/u-mxt0tvyy-54771c-06.jpg",
+          "alt": "ToolsBox 截图 6"
+        }
+      ],
       "changelog": [],
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": "2026-12-18T13:25:40.762Z"
     }
   ]
 }

@@ -1,6 +1,13 @@
 {
   "blog": [],
   "photography": [],
-  "projectUpdates": [],
+  "projectUpdates": [
+    {
+      "id": "project-toolsbox-u-mxt0tvyy-54771c",
+      "publishedAt": "2026-12-18T13:25:40.762Z",
+      "project": "ToolsBox",
+      "url": "projects/toolsbox/index.html#changelog"
+    }
+  ],
   "projectReleases": []
 }
