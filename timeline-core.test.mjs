@@ -19,7 +19,7 @@ assert.equal(new Date(timeline.expiresAt('2026-12-12T09:00:00+08:00')).toISOStri
 
 const rawMoments = {
   moments: [
-    { id: 'status-1', kind: 'status', publishedAt: '2026-12-18T08:00:00+08:00', text: '今天整理了书桌。\n准备继续写代码。' },
+    { id: 'status-1', kind: 'status', publishedAt: '2026-12-18T08:00:00+08:00', text: '今天整理了书桌。\n准备继续写代码。\n版本 2.0.0，保留数字 0。' },
     { id: 'photo-1', kind: 'photography', publishedAt: '2026-12-18T10:00:00+08:00', caption: '冬日的窗边', photos: [{ src: 'assets/moments/photo-1-01.png', alt: '窗边的光' }] },
     { id: 'old-photo', kind: 'photography', publishedAt: '2026-12-10T10:00:00+08:00', caption: '已过期', photos: [{ src: 'assets/moments/old.png', alt: '旧照片' }] }
   ]
@@ -78,6 +78,12 @@ assert.match(populatedSvg, /chart-series--blog/);
 assert.match(populatedSvg, /chart-series--projects/);
 assert.match(populatedSvg, /chart-series--photography/);
 assert.doesNotMatch(populatedSvg, /chart-empty-label/);
+assert.equal(timeline.stylizeZeros('2026-01-05 10:00'), '2Ō26-Ō1-Ō5 1Ō:ŌŌ', 'all digit zeros are replaced with the brand Ō glyph');
+assert.doesNotMatch(populatedSvg, />0<\/text>/, 'visible chart tick labels never show a plain zero');
+assert.match(populatedSvg, />Ō<\/text>/, 'the zero tick uses Ō');
+assert.match(populatedSvg, /<title>博客 · 12\/12: Ō<\/title>/, 'chart point tooltips use Ō for zero values');
+assert.match(populatedSvg, /<th scope="row" aria-label="2026-12-12">2Ō26-12-12<\/th>/, 'the accessible table displays stylized zeroes while keeping numeric aria labels');
+assert.match(populatedSvg, /<td aria-label="0">Ō<\/td>/, 'zero table cells keep their numeric value for assistive technology');
 const emptyChart = timeline.buildChartData([], now);
 assert.match(timeline.renderOutputChartSvg(emptyChart, labels), /近 7 天暂无产出记录/);
 assert.deepEqual(emptyChart.totals, { blog: 0, projects: 0, photography: 0 });
@@ -104,6 +110,9 @@ try {
   assert.match(momentsHtml, /文化冲突解决方案/);
   assert.match(momentsHtml, /ToolsBox有新的更新/);
   assert.match(momentsHtml, /ToolsBox发布了新的版本/);
+  assert.match(momentsHtml, /版本 2\.0\.0，保留数字 0。/, 'uploaded Moments text keeps its literal zeros');
+  assert.match(momentsHtml, /v1\.2\.0/, 'uploaded release version numbers keep their literal zeros');
+  assert.match(momentsHtml, /2Ō26年12月18日 1Ō:ŌŌ/, 'UI timestamps on Moments use stylized zeros');
   assert.doesNotMatch(momentsHtml, /old-photo|assets\/moments\/old\.png/, 'expired content is absent from the built Moments page');
   assert.equal((momentsHtml.match(/上传了新摄影/g) || []).length, 2, 'auto-registered photography output is deduplicated: one rich photo card plus the separate manual output notice');
   assert.doesNotMatch(momentsHtml, /id="moment-photo-auto-1"/, 'linked output does not render a duplicate Moments card');
@@ -115,12 +124,17 @@ try {
   assert.match(photographyHtml, /id="photo-old-photo"/, 'older photography works stay in the permanent archive');
   assert.match(photographyHtml, /assets\/moments\/old\.png/);
   assert.doesNotMatch(photographyHtml, /摄影作品尚未公开/);
+  assert.match(photographyHtml, /ŌŌ2 \/ PHOTOS/, 'photo archive count keeps its leading-zero padding but uses stylized zeros');
+  assert.match(photographyHtml, /SERIES Ō1/);
+  assert.match(photographyHtml, /SERIES Ō2/);
+  assert.match(photographyHtml, /2Ō26年12月18日 1Ō:ŌŌ/, 'photo work timestamp uses stylized zeros');
   assert.match(homeHtml, /class="home-photo-card"/, 'homepage photography block shows the latest uploaded work instead of its empty state');
   assert.match(homeHtml, /冬日的窗边/);
   assert.match(homeHtml, /assets\/moments\/photo-1-01\.png/);
   assert.doesNotMatch(homeHtml, /assets\/moments\/old\.png/, 'homepage only previews the newest photography work');
   assert.match(homeHtml, /id="photo-viewer"/, 'homepage photography preview can open the lightbox');
   assert.match(homeHtml, /<span data-i18n="photography">摄影<\/span><strong>2<\/strong>/, 'site overview counts uploaded photography photos');
+  assert.match(homeHtml, /class="hero-kicker" data-i18n="heroLabel">个人网站 \/ 2Ō26</, 'hero year uses the stylized zero fallback');
   for (const key of ['blog', 'projects', 'photography']) {
     assert.match(homeHtml, new RegExp(`data-chart-total="${key}">${chart.totals[key]}<`));
   }
@@ -143,6 +157,38 @@ try {
   assert.deepEqual(activityJson.outputs, chartOutputs, 'browser chart data contains only registered outputs, never Moments content');
 } finally {
   await rm(tempDir, { recursive: true, force: true });
+}
+
+// Zero-only build: generated counters, empty chart ticks and archive numbers must
+// use the stylized zero while user data remains unmodified.
+const zeroTempDir = await mkdtemp(join(tmpdir(), 'chokaiya-zero-style-test-'));
+try {
+  const zeroData = {
+    moments: { moments: [] },
+    outputs: { blog: [], photography: [], projectUpdates: [], projectReleases: [] },
+    projects: { projects: [] },
+    posts: { posts: [] },
+    guestbook: { messages: [] }
+  };
+  await build({ now, outDir: zeroTempDir, data: zeroData, quiet: true });
+  const zeroHome = await readFile(join(zeroTempDir, 'index.html'), 'utf8');
+  const zeroPhoto = await readFile(join(zeroTempDir, 'photography/index.html'), 'utf8');
+  assert.match(zeroHome, /<span data-i18n="projects">项目<\/span><strong>Ō<\/strong>/, 'zero project counter is displayed as Ō');
+  assert.match(zeroHome, /<span data-i18n="blog">博客<\/span><strong>Ō<\/strong>/);
+  assert.match(zeroHome, /<span data-i18n="photography">摄影<\/span><strong>Ō<\/strong>/);
+  assert.match(zeroHome, /<strong data-chart-total="blog">Ō<\/strong>/, 'zero chart legend totals use Ō');
+  assert.match(zeroHome, /<strong data-chart-total="projects">Ō<\/strong>/);
+  assert.match(zeroHome, /<strong data-chart-total="photography">Ō<\/strong>/);
+  assert.match(zeroHome, /class="hero-kicker" data-i18n="heroLabel">个人网站 \/ 2Ō26</);
+  assert.match(zeroHome, />Ō<\/text>/, 'empty chart zero tick uses Ō');
+  assert.doesNotMatch(zeroHome, />0<\/text>/, 'zero-only home has no plain textual zero');
+  assert.match(zeroPhoto, /ŌŌŌ \/ PHOTOS/, 'empty photo archive count uses three Ō glyphs');
+  assert.doesNotMatch(zeroPhoto, />0+ \/ PHOTOS</, 'empty photo archive count no longer starts with plain zeros');
+  const zeroScript = await readFile('assets/site.js', 'utf8');
+  assert.match(zeroScript, /timelineCore\?\.stylizeZeros/, 'browser date formatting applies zero stylization');
+  assert.match(zeroScript, /timelineCore\.stylizeZeros\(data\.totals\[key\]\)/, 'browser chart total refresh applies zero stylization');
+} finally {
+  await rm(zeroTempDir, { recursive: true, force: true });
 }
 
 // The machine-translation notice lives in the same footer row as © Chōkaiや.

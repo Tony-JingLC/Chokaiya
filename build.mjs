@@ -303,7 +303,7 @@ export function buildFeed({ moments, outputs, now }) {
 function formatZhDateTime(value) {
   const date = new Date(timeline.toMs(value) + 8 * 60 * 60 * 1000);
   const pad = number => String(number).padStart(2, '0');
-  return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日 ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+  return timeline.stylizeZeros(`${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日 ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`);
 }
 
 function renderPhotos(photos, root, caption) {
@@ -410,7 +410,7 @@ export function renderBlogArchive(posts) {
   }
   const entry = post => `<a class="archive-entry" href="../${escapeHtml(post.slug)}/"><span>${escapeHtml(post.title)}</span><span aria-hidden="true">↗</span></a>`;
   const parts = [];
-  for (const [year, list] of groups) parts.push(`<h2 class="archive-year">${escapeHtml(year)}</h2>\n${list.map(entry).join('\n')}`);
+  for (const [year, list] of groups) parts.push(`<h2 class="archive-year">${escapeHtml(timeline.stylizeZeros(year))}</h2>\n${list.map(entry).join('\n')}`);
   if (undated.length) parts.push(`<h2 class="archive-year" data-i18n="undated">未注明日期</h2>\n${undated.map(entry).join('\n')}`);
   return parts.join('\n');
 }
@@ -464,7 +464,7 @@ export function renderGuestbook(messages) {
 }
 
 function renderOutputWidget(chartData) {
-  const legend = timeline.SERIES.map(key => `<span class="chart-legend-item"><i class="chart-dot chart-dot--${key}" aria-hidden="true"></i><span data-i18n="${key}">${zhChartLabels[key]}</span><strong data-chart-total="${key}">${chartData.totals[key]}</strong></span>`).join('');
+  const legend = timeline.SERIES.map(key => `<span class="chart-legend-item"><i class="chart-dot chart-dot--${key}" aria-hidden="true"></i><span data-i18n="${key}">${zhChartLabels[key]}</span><strong data-chart-total="${key}">${timeline.stylizeZeros(chartData.totals[key])}</strong></span>`).join('');
   return `<section class="side-widget output-widget" aria-labelledby="output-widget-title"><div class="output-widget-head"><h2 id="output-widget-title" data-i18n="recentOutputs">近期产出</h2><span class="chart-period" data-i18n="lastSevenDays">近 7 天</span></div><div class="chart-legend" aria-label="图例" data-i18n-aria="chartLegend">${legend}</div><div class="chart-visual" id="output-chart" data-chart>${timeline.renderOutputChartSvg(chartData, zhChartLabels)}</div></section>`;
 }
 
@@ -495,7 +495,7 @@ function photographySource(photo, work, index) {
 
 function renderPhotographyPage(works) {
   if (!works.length) {
-    return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-stage"><span class="eyebrow">000 / PHOTOS</span><div><h2 data-i18n="noPhotosTitle">还没有摄影作品</h2><p data-i18n="noPhotos">在“动态”里选择“摄影”并发布后，照片会显示在这里。</p></div></div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>`;
+    return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-stage"><span class="eyebrow">ŌŌŌ / PHOTOS</span><div><h2 data-i18n="noPhotosTitle">还没有摄影作品</h2><p data-i18n="noPhotos">在“动态”里选择“摄影”并发布后，照片会显示在这里。</p></div></div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>`;
   }
   const totalPhotos = works.reduce((count, work) => count + work.photos.length, 0);
   const workCards = works.map((work, workIndex) => {
@@ -506,11 +506,11 @@ function renderPhotographyPage(works) {
       return `<a class="photo-work-shot" href="${escapeHtml(source)}" data-lightbox data-caption="${escapeHtml(caption)}" data-photo-alt="${escapeHtml(alt)}"><img src="${escapeHtml(source)}" alt="${escapeHtml(alt)}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"></a>`;
     }).join('');
     return `<article class="photo-work" id="photo-${escapeHtml(work.id)}">
-  <header class="photo-work-head"><div><span class="eyebrow">SERIES ${String(workIndex + 1).padStart(2, '0')}</span>${caption ? `<h2 data-user-content>${escapeHtml(caption)}</h2>` : `<h2 data-i18n="photography">摄影</h2>`}</div><time datetime="${escapeHtml(work.publishedAt)}" data-format-time>${formatZhDateTime(work.publishedAt)}</time></header>
+  <header class="photo-work-head"><div><span class="eyebrow">SERIES ${timeline.stylizeZeros(String(workIndex + 1).padStart(2, '0'))}</span>${caption ? `<h2 data-user-content>${escapeHtml(caption)}</h2>` : `<h2 data-i18n="photography">摄影</h2>`}</div><time datetime="${escapeHtml(work.publishedAt)}" data-format-time>${formatZhDateTime(work.publishedAt)}</time></header>
   <div class="photo-gallery" data-photo-count="${work.photos.length}">${photos}</div>
 </article>`;
   }).join('\n');
-  return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-archive-head"><span class="eyebrow">${String(totalPhotos).padStart(3, '0')} / PHOTOS</span></div><div class="photo-work-list">${workCards}</div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>${photoViewerDialog()}`;
+  return `<section class="page-head"><div class="container"><span class="eyebrow">Ō3 / PHOTOGRAPHY</span><h1 data-i18n="photography">摄影</h1><p class="lede" data-i18n="photoIntro">按发布时间整理的摄影作品。</p></div></section><section class="page-content"><div class="container photo-page"><div class="photo-archive-head"><span class="eyebrow">${timeline.stylizeZeros(String(totalPhotos).padStart(3, '0'))} / PHOTOS</span></div><div class="photo-work-list">${workCards}</div><div class="photo-contact"><p data-i18n="originalContact">如需原图，请联系我。</p><a class="text-link" href="../about/index.html#contact" data-i18n="contact">联系</a></div></div></section>${photoViewerDialog()}`;
 }
 
 function renderHomePhotography(works) {
@@ -567,9 +567,9 @@ export async function build(options = {}) {
 
   const homeSidebar = `<aside class="home-sidebar" aria-label="站点侧栏" data-i18n-aria="siteSidebar">
   <section class="side-widget"><span class="eyebrow">CHŌKAIYA / INDEX</span><h2 data-i18n="siteOverview">站点概况</h2>
-    <div class="stat-row"><span data-i18n="projects">项目</span><strong>${projects.length}</strong></div><div class="stat-track stat-projects"><span style="width:${projects.length ? 100 : 0}%"></span></div>
-    <div class="stat-row"><span data-i18n="blog">博客</span><strong>${posts.length}</strong></div><div class="stat-track stat-blog"><span style="width:${posts.length ? 100 : 0}%"></span></div>
-    <div class="stat-row"><span data-i18n="photography">摄影</span><strong>${photographyPhotoCount}</strong></div><div class="stat-track stat-photography"><span style="width:${photographyPhotoCount ? 100 : 0}%"></span></div>
+    <div class="stat-row"><span data-i18n="projects">项目</span><strong>${timeline.stylizeZeros(projects.length)}</strong></div><div class="stat-track stat-projects"><span style="width:${projects.length ? 100 : 0}%"></span></div>
+    <div class="stat-row"><span data-i18n="blog">博客</span><strong>${timeline.stylizeZeros(posts.length)}</strong></div><div class="stat-track stat-blog"><span style="width:${posts.length ? 100 : 0}%"></span></div>
+    <div class="stat-row"><span data-i18n="photography">摄影</span><strong>${timeline.stylizeZeros(photographyPhotoCount)}</strong></div><div class="stat-track stat-photography"><span style="width:${photographyPhotoCount ? 100 : 0}%"></span></div>
   </section>
   ${renderOutputWidget(chartData)}
   <section class="side-widget"><h2 data-i18n="quickLinks">快捷入口</h2><nav class="side-links" aria-label="快捷入口" data-i18n-aria="quickLinks"><a href="blog/archive/"><span data-i18n="archive">归档</span><span aria-hidden="true">↗</span></a><a href="about/"><span data-i18n="about">关于</span><span aria-hidden="true">↗</span></a></nav></section>
@@ -578,7 +578,7 @@ export async function build(options = {}) {
 
   const pages = [
     { path:'index.html', depth:0, page:'home', title:'首页', description:'Chōkaiya 的个人网站，收录项目、随笔与摄影。', content:`
-    <section class="hero"><div class="container hero-inner"><span class="hero-kicker" data-i18n="heroLabel">个人网站 / 2026</span><h1>Chōkaiya</h1><div class="hero-rule"></div></div></section>
+    <section class="hero"><div class="container hero-inner"><span class="hero-kicker" data-i18n="heroLabel">个人网站 / 2Ō26</span><h1>Chōkaiya</h1><div class="hero-rule"></div></div></section>
     <div class="container home-overview"><div class="home-main">
       <section class="home-block home-projects"><div class="section-head"><div><span class="eyebrow">Ō1 / <span data-i18n="projects">项目</span></span><h2 data-i18n="projects">项目</h2></div><a class="text-link" href="projects/" data-i18n="viewAll">查看全部 ↗</a></div><div class="project-grid">${projectCardsHome}</div></section>
       <section class="home-block home-blog"><div class="section-head"><div><span class="eyebrow">Ō2 / <span data-i18n="blog">博客</span></span><h2 data-i18n="latestPosts">最新随笔</h2></div><a class="text-link" href="blog/" data-i18n="viewAll">查看全部 ↗</a></div>${postCardsHome}</section>

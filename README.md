@@ -23,6 +23,7 @@ node preview.mjs
 - 导航编号为 Ō1 首页、Ō2 项目、Ō3 博客、Ō4 动态、Ō5 摄影、Ō6 关于。
 - 首页右侧的“近期产出”折线图统计最近 7 个自然日（Asia/Shanghai）的每日产出，包含博客、项目和摄影三条线；图表由本地 SVG 绘制，随网页打开时间滚动刷新。
 - **跨设备字体已统一**：中文、日文、韩文分别使用基于思源宋体官方 TrueType 可变字体裁剪并改名的子集（`Chokai Serif CN / JP / KR`），西文使用 Noto Serif WOFF2；字体和许可都在 `assets/fonts/`。全站只使用 400 / 600 / 700 三档字重，`assets/fonts.css` 使用 `-webkit-text-size-adjust:100%`、`font-synthesis:none`、统一的字体平滑和 `400 700` 字重范围，避免 iOS/Safari 的字重合成和字号放大差异；各页面预加载当前中文界面所需的常规西文字体与中文字体。手机端首页主标题固定为 64px，不再随 iPhone 宽度细微变化。字体总大小约 9.8 MB（原约 25 MB）。
+- **数字 0 的 Ō 字形**：公共页面中由站点生成的数字显示，所有 `0` 都按品牌习惯写成 `Ō`（例如 `2Ō26`、`Ō1`、`ŌŌ4 / PHOTOS`、图表刻度 `Ō`）。覆盖首页/文章/摄影/动态的日期时间、折线图坐标轴/点提示/图例/数据表、站点概况计数、归档年份、摄影组号与照片总数、空摄影计数 `ŌŌŌ`；客户端刷新日期、切换四语后的日期时间与图表计数也保持同样规则。**文章标题/正文/摘要，以及用户上传的产出、动态、项目预览、更新日志、留言等原始内容里的 `0` 保持原样**；机器可读的 `datetime`/`aria-label` 仍保留阿拉伯数字。`upload/` 本机管理页的输入数值与 `design-lab` 展示稿未应用这条展示规则。
 - 英文、日文、韩文界面在页脚 © Chōkaiや 同一栏显示对应语言的敬语机翻提示；简体中文界面不显示。
 - 博客内容由 `content/posts.json` 管理。开站示例《你好，这里是 Chōkaiya》的正文在 `content/posts/hello-chokaiya.md`，归入“未注明日期”。上传的新文章会自动加入列表、归档、首页最新随笔和搜索。
 - 关于页包含联系邮箱与留言板。留言由站主在上传页输入纯文本后公开。
@@ -129,7 +130,7 @@ node blog-content.test.mjs
 node render-markdown.test.mjs
 ```
 
-数据文件：`content/posts.json`（博客标题、摘要、日期、Markdown 文件路径，正文在 `content/posts/`）、`content/moments.json`（动态；其中 `kind: "photography"` 同时作为摄影页作品来源）、`content/projects.json`（项目、截图列表、Markdown 日志）、`content/outputs.json`（博客/项目/摄影产出登记）、`content/guestbook.json`（纯文本留言）。`timeline-core.test.mjs` 验证七天边界、摄影动态进入摄影页/首页与摄影搜索、自动摄影产出计入折线图且不重复渲染通知、产出链接文案与页脚机翻提示；`upload-content.test.mjs` 用临时目录验证项目数据、截图 20 张上限、Markdown 更新日志渲染、纯文本预览与转义留言；`blog-content.test.mjs` 验证博客规范化、自动摘要、列表/首页/归档排序、Markdown 文章渲染、HTML 转义与搜索索引。
+数据文件：`content/posts.json`（博客标题、摘要、日期、Markdown 文件路径，正文在 `content/posts/`）、`content/moments.json`（动态；其中 `kind: "photography"` 同时作为摄影页作品来源）、`content/projects.json`（项目、截图列表、Markdown 日志）、`content/outputs.json`（博客/项目/摄影产出登记）、`content/guestbook.json`（纯文本留言）。`timeline-core.test.mjs` 验证七天边界、摄影动态进入摄影页/首页与摄影搜索、自动摄影产出计入折线图且不重复渲染通知、产出链接文案、数字 0 的 Ō 字形与用户原始内容保留、页脚机翻提示；`upload-content.test.mjs` 用临时目录验证项目数据、截图 20 张上限、Markdown 更新日志渲染、纯文本预览与转义留言；`blog-content.test.mjs` 验证博客规范化、自动摘要、列表/首页/归档排序、Markdown 文章渲染、HTML 转义、日期/归档 Ō 字形与搜索索引。
 
 ## 公开发布前的上传页保护（尚未实现）
 

@@ -28,7 +28,7 @@ const rawPosts = {
       title: '冬日读书笔记',
       summary: '',
       publishedAt: '2026-12-18T10:30:00+08:00',
-      markdown: '## 小标题\n\n**粗体** 内容与 `行内代码`。\n\n- 第一项\n- 第二项\n\n> 一段引用\n\n<script>window.__x=1</script>\n'
+      markdown: '## 小标题\n\n**粗体** 内容与 `行内代码`。\n\n版本 1.0.0 保留数字 0。\n\n- 第一项\n- 第二项\n\n> 一段引用\n\n<script>window.__x=1</script>\n'
     },
     {
       slug: 'older-spring-note',
@@ -65,13 +65,13 @@ try {
   const olderIndex = listHtml.indexOf('older-spring-note/index.html');
   const sampleIndex = listHtml.indexOf('hello-chokaiya/index.html');
   assert.ok(newestIndex > 0 && olderIndex > newestIndex && sampleIndex > olderIndex, 'blog list is ordered newest dated first, sample undated last');
-  assert.match(listHtml, /<time class="post-card-type" datetime="2026-12-18T02:30:00\.000Z" data-format-time>2026年12月18日 10:30<\/time>/, 'new post card shows its publication date');
+  assert.match(listHtml, /<time class="post-card-type" datetime="2026-12-18T02:30:00\.000Z" data-format-time>2Ō26年12月18日 1Ō:3Ō<\/time>/, 'new post card shows its zero-stylized publication date while datetime stays numeric');
   assert.match(listHtml, /<h3>冬日读书笔记<\/h3><p>[^<]*粗体[^<]*<\/p>/, 'list card uses the auto-generated plain-text summary');
   assert.match(listHtml, /更早的春天随笔[\s\S]*手写的旧文章摘要。/);
   assert.match(listHtml, /<span class="post-card-type" data-i18n="originalChinese">中文原文<\/span><h3>你好，这里是 Chōkaiya<\/h3>/, 'original sample keeps its Chinese-original label');
 
-  assert.ok(archiveHtml.indexOf('class="archive-year">2026</h2>') < archiveHtml.indexOf('class="archive-year">2025</h2>'), 'archive groups dated posts by year newest first');
-  assert.ok(archiveHtml.indexOf('class="archive-year">2025</h2>') < archiveHtml.indexOf('data-i18n="undated">未注明日期</h2>'), 'undated sample is archived after dated posts');
+  assert.ok(archiveHtml.indexOf('class="archive-year">2Ō26</h2>') < archiveHtml.indexOf('class="archive-year">2Ō25</h2>'), 'archive groups dated posts by year newest first and stylizes zero in year labels');
+  assert.ok(archiveHtml.indexOf('class="archive-year">2Ō25</h2>') < archiveHtml.indexOf('data-i18n="undated">未注明日期</h2>'), 'undated sample is archived after dated posts');
   for (const slug of ['winter-reading-notes', 'older-spring-note', 'hello-chokaiya']) {
     assert.match(archiveHtml, new RegExp(`href="\\.\\./${slug}/index\\.html"`), `archive links ${slug}`);
   }
@@ -87,6 +87,7 @@ try {
   assert.match(newArticleHtml, /<blockquote><p>一段引用<\/p><\/blockquote>/);
   assert.match(newArticleHtml, /&lt;script&gt;window\.__x=1&lt;\/script&gt;/);
   assert.doesNotMatch(newArticleHtml, /<script>window\.__x=1<\/script>/, 'raw HTML in uploaded Markdown is escaped');
+  assert.match(newArticleHtml, /版本 1\.0\.0 保留数字 0。/, 'uploaded article text keeps its literal zeros unchanged');
   assert.match(olderArticleHtml, /<h1 data-user-content>更早的春天随笔<\/h1>/);
   assert.match(sampleArticleHtml, /<span data-i18n="originalChinese">中文原文<\/span><span data-i18n="undated">未注明日期<\/span>/);
   assert.match(sampleArticleHtml, /<h2 id="section-1">这里会放些什么<\/h2>/, 'opening post renders from its Markdown file');

@@ -111,6 +111,12 @@
     return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   }
 
+  // Site UI displays digit zero in the brand's Ō style. Only apply this to
+  // generated labels/counters, never to user-authored article or upload text.
+  function stylizeZeros(value) {
+    return String(value).replaceAll('0', 'Ō');
+  }
+
   /*
    * labels: { recentOutputs, blog, projects, photography, noRecentOutputs, chartAria }
    * The same markup is rendered at build time and refreshed in the browser.
@@ -131,10 +137,10 @@
     parts.push(`<title>${escapeHtml(labels.recentOutputs)}</title>`);
     for (const tick of data.scale.ticks) {
       parts.push(`<line class="chart-grid-line" x1="${left}" x2="${width - right}" y1="${y(tick)}" y2="${y(tick)}"></line>`);
-      parts.push(`<text class="chart-axis-text" x="${left - 6}" y="${y(tick) + 2.6}" text-anchor="end">${tick}</text>`);
+      parts.push(`<text class="chart-axis-text" x="${left - 6}" y="${y(tick) + 2.6}" text-anchor="end">${stylizeZeros(tick)}</text>`);
     }
     data.days.forEach((dayEntry, index) => {
-      parts.push(`<text class="chart-axis-text" x="${x(index)}" y="${bottom + 17}" text-anchor="middle">${escapeHtml(dayEntry.label)}</text>`);
+      parts.push(`<text class="chart-axis-text" x="${x(index)}" y="${bottom + 17}" text-anchor="middle">${escapeHtml(stylizeZeros(dayEntry.label))}</text>`);
     });
     for (const key of SERIES) {
       const values = data.series[key];
@@ -142,7 +148,7 @@
       const path = values.map((value, index) => `${index === 0 ? 'M' : 'L'}${x(index).toFixed(2)} ${y(value).toFixed(2)}`).join(' ');
       parts.push(`<path class="chart-series chart-series--${key}" d="${path}" fill="none"></path>`);
       values.forEach((value, index) => {
-        parts.push(`<circle class="chart-point chart-point--${key}" cx="${x(index).toFixed(2)}" cy="${y(value).toFixed(2)}" r="2.6"><title>${escapeHtml(labels[key])} · ${escapeHtml(data.days[index].label)}: ${value}</title></circle>`);
+        parts.push(`<circle class="chart-point chart-point--${key}" cx="${x(index).toFixed(2)}" cy="${y(value).toFixed(2)}" r="2.6"><title>${escapeHtml(stylizeZeros(`${labels[key]} · ${data.days[index].label}: ${value}`))}</title></circle>`);
       });
     }
     if (data.totalOutputs === 0) {
@@ -150,7 +156,7 @@
     }
     parts.push('</svg>');
     const header = SERIES.map(key => `<th scope="col">${escapeHtml(labels[key])}</th>`).join('');
-    const rows = data.days.map((dayEntry, index) => `<tr><th scope="row">${escapeHtml(dayEntry.key)}</th>${SERIES.map(key => `<td>${data.series[key][index]}</td>`).join('')}</tr>`).join('');
+    const rows = data.days.map((dayEntry, index) => `<tr><th scope="row" aria-label="${escapeHtml(dayEntry.key)}">${escapeHtml(stylizeZeros(dayEntry.key))}</th>${SERIES.map(key => { const value = data.series[key][index]; return `<td aria-label="${value}">${stylizeZeros(value)}</td>`; }).join('')}</tr>`).join('');
     parts.push(`<table class="visually-hidden"><caption>${escapeHtml(labels.recentOutputs)}</caption><thead><tr><th scope="col">${escapeHtml(labels.day || '')}</th>${header}</tr></thead><tbody>${rows}</tbody></table>`);
     return parts.join('');
   }
@@ -167,6 +173,7 @@
     categoryForType,
     niceScale,
     buildChartData,
-    renderOutputChartSvg
+    renderOutputChartSvg,
+    stylizeZeros
   };
 });
