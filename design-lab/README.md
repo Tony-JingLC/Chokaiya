@@ -1,23 +1,33 @@
-# Chōkaiya Design Lab · 主页方向稿
+# Chōkaiya Design Lab · 第二轮主页方向稿
 
-五个仅供挑选的主页视觉 demo。它们不接入 `build.mjs`，不替换正式首页，也不涉及上传、删除或留言功能；只使用网站当前真实内容（ToolsBox、`开站文章·Opening`、北京四张摄影）和真实截图。
+第一轮 5 个概念方向（天光、夜航、游乐场、刊、信号）已被放弃。这一轮收回概念感，做 **4 个更规矩、更接近真实个人主页** 的静态 demo，并额外探索了绿系以外的颜色。
 
-打开 `index.html` 可以看总览并进入各方向；每个方向都是独立、可滚动、响应式的静态页面，带照片灯箱。
+它们不接入 `build.mjs`，不替换正式首页，也不涉及上传、删除或留言功能；只使用网站当前真实内容（ToolsBox、`开站文章·Opening`、北京四张摄影）和真实截图。
 
-| 编号 | 目录 | 方向 | 一句话气质 | 参考来源（只取方法/配色，不复制原资产） |
+打开 `index.html` 可以看总览、现在的正式首页基准与色板/形状参考，并进入四个方向。
+
+| 编号 | 目录 | 方向 | 颜色 / 气质 | 版式 |
 |---|---|---|---|---|
-| 01 | `01-daybreak/` | 天光 / DAYBREAK | 摄影主导、电影感，可切换四种天光 | X Design：Ercan `sky`、Polymet 日内渐变；Hallmark `photographic` 结构 |
-| 02 | `02-nocturne/` | 夜航 / NOCTURNE | 暗色、黄铜仪器、圆形镜片与星野 | Hallmark `lumen` 夜工坊；X Design：Harshit Lapis stippled sunset、Flexoki 深色中性 |
-| 03 | `03-playroom/` | 游乐场 / PLAYROOM | 奶油黄、多巴胺、贴纸拼贴、Bento | Hallmark `hum` 多强调色；X Design：Gem Opal/Citrine 的糖纸色、Bento 版式 |
-| 04 | `04-folio/` | 刊 / FOLIO | 超大刊头的私人杂志、编辑设计 | Hallmark `catalogue` / `specimen` 的层级；X Design：Flexoki Paper、Pigment Cinnabar、宝石绿 |
-| 05 | `05-signal/` | 信号 / SIGNAL | 钴蓝工程纸、配置代码、个人索引系统 | X Design：Cobalt 界面语言、Flexoki 的蓝/绿；Hallmark `cobalt` 的细线仪器感 |
+| 01 | `01-evergreen/` | 常青 / EVERGREEN | 沿用现有网站的鼠尾草绿、嫩叶、暖白、墨绿 | 大号衬线字标 + 首屏摄影，下方「精选项目 / 最新文章」+ 右侧站点概况、近期产出、快捷入口。最接近现在的官网，最稳。 |
+| 02 | `02-harbor/` | 晴海 / HARBOR | 海军蓝、灰蓝、雾白、一点暖沙 | 经典个人主页：左边粘性个人资料卡（头像字母、简介、统计、导航、联系），右边欢迎卡 + 最近在做 + 文章 + 最近更新 + 摄影。 |
+| 03 | `03-paper/` | 纸页 / PAPER | 暖象牙纸、墨褐、砖红、少量赭色 | 居中开场，阅读优先；正文左侧是开站文章、项目、摄影，右侧是「关于 / 最近更新 / 留言板 / 快捷入口」。 |
+| 04 | `04-apricot/` | 暮杏 / APRICOT | 奶油杏、陶土棕、深咖、暖白 | 现代作品集：大圆角暖色首屏卡 + 四图相册，项目深色卡 + 文章卡并排，下方三张最近更新。无衬线大标题，更亲切。 |
+
+## 从现有官网借来的配色与形状
+
+当前正式站（`assets/site.css`）的浅色 token 被保留为总览与 `01-evergreen` 的基础，也影响其余三套的「克制程度」：
+
+- 色：`#f7f9f2` 雾白底、`#eaf4df` 嫩叶、`#f3f8ec` 草雾、`#c9ddb8` 浅叶边、`#9bc66a` 新叶、`#4d7529` 苔绿、`#2c5326` 深松、`#24301f` 墨绿。
+- 形状：5–8px 小圆角卡片、1px 浅色细边、999px 药丸标签、`0 8px 24px` 柔和阴影、细线分隔、衬线标题 + 无衬线正文、大留白。
+- 另外三套只换色系和版式比例，没有用高饱和泼墨或复杂特效。
 
 ## 文件
 
-- 每个方向的 `index.html` 自带 CSS 与少量原生 JS（仅灯箱、天光切换、实时时钟）。
+- 每个方向的 `index.html` 都是独立静态页，带少量原生 JS（共用 `assets/lightbox.js` 只负责照片灯箱）。
+- `assets/restrained.css` 是这一轮的共用基础样式（字体、色 token、按钮、卡片、灯箱等）。
 - `assets/photos/beijing-*.jpg` 是原摄影图的预览压缩版（长边 1800/1200、质量 84），不替代网站原图。
 - `assets/fonts/` 是项目现有开源字体的副本，供设计稿独立预览。
-- `previews/*.jpg` 是 1440×900 桌面全页/首屏截图，`overview.jpg` 是五方向总览。
+- `previews/` 是 1440×900 桌面全页/首屏截图、手机预览以及总览图；`baseline-home.jpg` 是当前正式首页的基准截图。
 - 正式网站仍由项目根目录的 `build.mjs` 生成；本文件夹只作为设计备选展示。
 
 ## 本地查看
